@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<body style="background:#08091a;color:#fff;font-family:sans-serif;text-align:center;padding:40px;">
+  <canvas id="c" width="512" height="512" style="border-radius:40px;"></canvas>
+  <p id="msg">Génération de l'icône...</p>
+  <script>
+    const c = document.getElementById('c'), ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(256, 180, 30, 256, 256, 360);
+    g.addColorStop(0, '#1e2252'); g.addColorStop(1, '#08091a');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 512);
+    ctx.strokeStyle = '#f0cf65'; ctx.lineWidth = 12;
+    ctx.strokeRect(24, 24, 464, 464);
+    ctx.fillStyle = '#f0cf65';
+    ctx.beginPath();
+    ctx.moveTo(126, 280); ctx.lineTo(156, 150); ctx.lineTo(226, 215);
+    ctx.lineTo(256, 120); ctx.lineTo(286, 215); ctx.lineTo(356, 150);
+    ctx.lineTo(386, 280); ctx.closePath(); ctx.fill();
+    ctx.fillRect(126, 294, 260, 22);
+    ctx.font = 'bold 42px Georgia, serif'; ctx.textAlign = 'center';
+    ctx.fillText('MISS FRANCE', 256, 385);
+    ctx.font = 'bold 34px Georgia, serif';
+    ctx.fillText('2027', 256, 432);
+    const a = document.createElement('a');
+    a.download = 'icon-512.png';
+    a.href = c.toDataURL('image/png');
+    a.click();
+    document.getElementById('msg').textContent = '✅ icon-512.png téléchargé !';
+  </script>
+</body>
+</html>

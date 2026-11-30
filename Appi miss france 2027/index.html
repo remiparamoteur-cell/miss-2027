@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Miss France 2027 — Pronostics & Jury</title>
+<link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#08091a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="logo.png">
+  <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-deep: #08091a;
+      --bg-velvet: #11132e;
+      --card: rgba(24, 27, 58, 0.82);
+      --card-solid: #181b3a;
+      --gold: #f0cf65;
+      --gold-dark: #c59b27;
+      --gold-soft: rgba(240, 207, 101, 0.16);
+      --text: #f8f7fc;
+      --muted: #a6aac9;
+      --ok: #34d399;
+      --danger: #fb7185;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 50% -10%, rgba(240, 207, 101, 0.22), transparent 55%),
+        radial-gradient(circle at 15% 40%, rgba(99, 102, 241, 0.14), transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(217, 70, 239, 0.10), transparent 45%),
+        linear-gradient(180deg, rgba(8, 9, 26, 0.82) 0%, rgba(13, 15, 38, 0.94) 100%),
+        url('fond.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--text);
+      padding-bottom: 88px;
+    }
+
+    /* En-tête Gala */
+    header {
+      position: sticky; top: 0; z-index: 25;
+      background: linear-gradient(180deg, rgba(8, 9, 26, 0.96), rgba(14, 16, 42, 0.90));
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(240, 207, 101, 0.35);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+      padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      height: 40px; width: auto; max-width: 130px; object-fit: contain;
+      filter: drop-shadow(0 2px 8px rgba(240, 207, 101, 0.35));
+    }
+    .brand-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.02rem; font-weight: 800; letter-spacing: 0.8px;
+      background: linear-gradient(135deg, #fff3c4 0%, #f0cf65 50%, #c59b27 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand-sub { font-size: 0.68rem; color: var(--muted); letter-spacing: 1.2px; text-transform: uppercase; }
+
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .save-badge {
+      font-size: 0.72rem; font-weight: 600; color: var(--ok);
+      background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.3);
+      padding: 3px 8px; border-radius: 20px; opacity: 0; transition: opacity 0.25s;
+    }
+    .save-badge.show { opacity: 1; }
+    .my-mini-avatar {
+      width: 34px; height: 34px; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--gold); cursor: pointer;
+    }
+
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .hidden { display: none !important; }
+
+    /* Boutons & Inputs */
+    .btn {
+      background: linear-gradient(135deg, #f5da7b 0%, #d4a634 100%);
+      color: #141108; border: none; border-radius: 12px;
+      padding: 12px 18px; font-weight: 700; font-size: 0.95rem; cursor: pointer; width: 100%;
+      box-shadow: 0 4px 15px rgba(212, 166, 52, 0.3);
+      transition: transform 0.12s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-outline {
+      background: rgba(240, 207, 101, 0.08); color: var(--gold);
+      border: 1px solid rgba(240, 207, 101, 0.5); box-shadow: none;
+    }
+    .btn-sm { padding: 7px 12px; font-size: 0.8rem; width: auto; border-radius: 8px; }
+
+    input[type="text"], input[type="tel"] {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid rgba(240, 207, 101, 0.25);
+      background: rgba(10, 12, 32, 0.85); color: var(--text); font-size: 0.95rem; margin-bottom: 12px;
+    }
+    input:focus { outline: none; border-color: var(--gold); }
+
+    /* Cartes & Conteneurs */
+    .card-box {
+      background: var(--card); backdrop-filter: blur(12px);
+      border-radius: 18px; padding: 18px;
+      border: 1px solid rgba(240, 207, 101, 0.22);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-family: 'Cinzel', serif; color: var(--gold);
+      font-size: 1rem; letter-spacing: 0.5px; margin-bottom: 10px;
+    }
+
+    /* Onboarding */
+    .selfie-preview {
+      width: 112px; height: 112px; border-radius: 50%; object-fit: cover;
+      border: 3px solid var(--gold); display: block; margin: 0 auto 14px;
+      box-shadow: 0 0 25px rgba(240, 207, 101, 0.3);
+    }
+    .existing-list { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 10px; }
+    .avatar-chip { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; width: 70px; }
+    .avatar-chip img {
+      width: 56px; height: 56px; border-radius: 50%; object-fit: cover;
+      border: 2px solid rgba(255,255,255,0.2); transition: 0.2s;
+    }
+    .avatar-chip.active img { border-color: var(--gold); transform: scale(1.08); box-shadow: 0 0 14px rgba(240, 207, 101, 0.45); }
+    .avatar-chip span { font-size: 0.72rem; color: var(--muted); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; }
+
+    /* Navigation bas */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(10, 12, 32, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(240, 207, 101, 0.28);
+      display: flex; justify-content: space-around; padding: 7px 4px 10px;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); font-size: 0.72rem;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 8px;
+    }
+    .nav-btn .ico { font-size: 1.15rem; }
+    .nav-btn.active { color: var(--gold); font-weight: 700; }
+
+    /* Etapes pronostics & Bandeaux */
+    .step-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .step-tab {
+      flex: 1; padding: 9px 6px; border-radius: 11px; background: var(--card);
+      border: 1px solid rgba(255,255,255,0.1); color: var(--muted);
+      font-size: 0.78rem; text-align: center; cursor: pointer; transition: 0.15s;
+    }
+    .step-tab.active {
+      border-color: var(--gold); color: var(--gold);
+      background: linear-gradient(180deg, rgba(240, 207, 101, 0.22), rgba(240, 207, 101, 0.08));
+      font-weight: 700;
+    }
+    .banner {
+      padding: 10px 14px; border-radius: 12px; font-size: 0.82rem; margin-bottom: 12px;
+      background: rgba(240, 207, 101, 0.12); border: 1px solid rgba(240, 207, 101, 0.35);
+    }
+    .banner.ok { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.45); color: var(--ok); }
+    .banner.lock { background: rgba(251, 113, 133, 0.12); border-color: rgba(251, 113, 133, 0.45); color: var(--danger); }
+
+    /* Grille des Miss */
+    .miss-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (min-width: 540px) { .miss-grid { grid-template-columns: repeat(4, 1fr); } }
+    .miss-card {
+      position: relative; border-radius: 14px; overflow: hidden; background: var(--card-solid);
+      border: 2px solid rgba(255,255,255,0.08); cursor: pointer; transition: transform 0.12s, border-color 0.15s;
+    }
+    .miss-card:active { transform: scale(0.97); }
+    .miss-card.selected { border-color: var(--gold); box-shadow: 0 0 16px rgba(240, 207, 101, 0.4); }
+    .miss-card.eliminated img { filter: grayscale(100%) opacity(0.32); }
+    .miss-card img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; }
+    .miss-label {
+      padding: 6px 4px; font-size: 0.72rem; text-align: center; font-weight: 600;
+      background: linear-gradient(180deg, rgba(16, 18, 42, 0.9), #0d0f26);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .miss-check {
+      position: absolute; top: 6px; left: 6px; width: 25px; height: 25px; border-radius: 50%;
+      background: linear-gradient(135deg, #f5da7b, #c59b27); color: #111;
+      font-weight: 900; font-size: 0.82rem; box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .miss-note-pill {
+      position: absolute; bottom: 30px; left: 6px;
+      background: rgba(8, 9, 26, 0.85); border: 1px solid var(--gold);
+      color: var(--gold); font-size: 0.68rem; font-weight: 700;
+      padding: 2px 6px; border-radius: 8px;
+    }
+    .zoom-btn {
+      position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%;
+      background: rgba(8, 9, 26, 0.72); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+      font-size: 0.78rem; cursor: pointer;
+    }
+
+    /* Onglet Notes par Tableau */
+    .tableau-bar {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .tableau-bar::-webkit-scrollbar { display: none; }
+    .tab-pill {
+      white-space: nowrap; padding: 8px 12px; border-radius: 20px; font-size: 0.78rem;
+      background: var(--card); border: 1px solid rgba(255,255,255,0.12);
+      color: var(--muted); cursor: pointer; flex-shrink: 0;
+    }
+    .tab-pill.active {
+      background: var(--gold); color: #111; font-weight: 700; border-color: var(--gold);
+    }
+    .filter-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; font-size: 0.8rem; color: var(--muted);
+    }
+    .note-card {
+      background: var(--card); border: 1px solid rgba(240, 207, 101, 0.18);
+      border-radius: 14px; padding: 10px; margin-bottom: 10px;
+    }
+    .note-card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .note-card-top img {
+      width: 48px; height: 60px; border-radius: 10px; object-fit: cover;
+      border: 1px solid rgba(240, 207, 101, 0.35); cursor: pointer;
+    }
+    .note-card-info { flex: 1; }
+    .note-card-name { font-weight: 700; font-size: 0.95rem; }
+    .note-card-avg { font-size: 0.76rem; color: var(--gold); margin-top: 2px; }
+    .score-buttons { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+    .score-btn {
+      padding: 7px 0; border-radius: 7px; border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(10, 12, 32, 0.8); color: var(--text);
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .score-btn.active {
+      background: linear-gradient(135deg, #f5da7b, #c59b27);
+      color: #111; border-color: var(--gold);
+    }
+
+    /* Classement */
+    .rank-row {
+      display: flex; align-items: center; gap: 12px; background: var(--card);
+      border: 1px solid rgba(240, 207, 101, 0.18);
+      padding: 12px; border-radius: 14px; margin-bottom: 8px;
+    }
+    .rank-pos { font-size: 1.15rem; font-weight: 800; color: var(--gold); width: 30px; text-align: center; }
+    .rank-row img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); }
+    .rank-info { flex: 1; }
+    .rank-pts { font-size: 1.1rem; font-weight: 800; color: var(--ok); }
+
+    /* Modale zoom */
+    .modal {
+      position: fixed; inset: 0; background: rgba(5, 6, 18, 0.92); z-index: 50;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal img { max-width: 100%; max-height: 75vh; border-radius: 16px; border: 2px solid var(--gold); box-shadow: 0 0 30px rgba(240, 207, 101, 0.3); }
+    .modal p { margin-top: 12px; font-family: 'Cinzel', serif; font-size: 1.15rem; font-weight: 700; color: var(--gold); }
+
+    /* Admin */
+    .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <!-- Affiche logo.png s'il est dans le dossier, sinon affiche une couronne dorée SVG -->
+    <img src="logo.png" alt="Miss France" class="brand-logo"
+         onerror="this.style.display='none'; document.getElementById('fallbackCrown').style.display='block';">
+    <svg id="fallbackCrown" style="display:none; width:36px; height:36px;" viewBox="0 0 64 64" fill="none">
+      <path d="M8 46L14 20L26 32L32 14L38 32L50 20L56 46H8Z" fill="url(#g1)" stroke="#fff3c4" stroke-width="2"/>
+      <rect x="8" y="49" width="48" height="5" rx="2.5" fill="url(#g1)"/>
+      <circle cx="32" cy="11" r="3" fill="#fff3c4"/>
+      <defs>
+        <linearGradient id="g1" x1="8" y1="14" x2="56" y2="54" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#FFF3C4"/><stop offset="0.5" stop-color="#F0CF65"/><stop offset="1" stop-color="#C59B27"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div>
+      <div class="brand-title">MISS FRANCE 2027</div>
+      <div class="brand-sub">Pronostics & Notes du Jury</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span id="saveBadge" class="save-badge">Enregistré ✓</span>
+    <img id="headerAvatar" class="my-mini-avatar hidden" src="" alt="Moi" title="Changer de profil" onclick="switchUser()">
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ECRAN INSCRIPTION / RECONNEXION -->
+  <div id="authView" class="hidden">
+    <div class="card-box">
+      <h2 class="section-title" style="text-align:center; font-size:1.15rem;">✨ Entre dans le Jury</h2>
+      <p style="text-align:center; color:var(--muted); font-size:0.82rem; margin-bottom:14px;">Prends ton selfie pour participer aux pronostics et noter les défilés</p>
+      <img id="selfiePreview" class="selfie-preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%2311132e'/%3E%3Ctext x='50' y='58' font-size='38' text-anchor='middle'%3E📸%3C/text%3E%3C/svg%3E" alt="Selfie">
+      <label class="btn btn-outline" style="display:block; text-align:center; margin-bottom:12px;">
+        📷 Prendre un selfie / Choisir une photo
+        <input type="file" id="selfieInput" accept="image/*" style="display:none;">
+      </label>
+      <input type="text" id="prenomInput" placeholder="Ton prénom">
+      <input type="tel" id="pinInput" maxlength="4" placeholder="Code PIN à 4 chiffres (pour te reconnecter)">
+      <button class="btn" id="createProfileBtn">👑 Rejoindre la soirée</button>
+    </div>
+
+    <div id="existingBox" class="card-box hidden">
+      <h3 style="text-align:center; font-size:0.9rem; color:var(--muted);">Déjà inscrite ? Clique sur ton selfie :</h3>
+      <div id="existingList" class="existing-list"></div>
+    </div>
+  </div>
+
+  <!-- ECRAN PRINCIPAL -->
+  <div id="appView" class="hidden">
+
+    <!-- ONGLET 1 : MA GRILLE -->
+    <div id="tabProno">
+      <div id="statusBanner" class="banner"></div>
+      <div class="step-tabs">
+        <div class="step-tab active" data-step="15">Top 15 (<span id="c15">0</span>/15)</div>
+        <div class="step-tab" data-step="5">Top 5 (<span id="c5">0</span>/5)</div>
+        <div class="step-tab" data-step="1">Favorite (<span id="c1">0</span>/1)</div>
+      </div>
+      <div id="pronoGrid" class="miss-grid"></div>
+    </div>
+
+    <!-- ONGLET 2 : NOTES PAR TABLEAU -->
+    <div id="tabNotes" class="hidden">
+      <div class="tableau-bar" id="tableauBar"></div>
+      <div class="filter-row">
+        <span id="tableauDesc">Note chaque candidate sur 10</span>
+        <button class="btn btn-outline btn-sm" id="toggleNoteFilterBtn">Toutes (31)</button>
+      </div>
+      <div id="notesContent"></div>
+    </div>
+
+    <!-- ONGLET 3 : LES COPINES -->
+    <div id="tabFriends" class="hidden">
+      <div id="friendsLocked" class="banner lock hidden">
+        🔒 Les grilles des copines sont masquées jusqu'au coup d'envoi de l'émission !
+      </div>
+      <div id="friendsContent">
+        <div id="friendsAvatars" class="existing-list" style="margin-bottom:16px;"></div>
+        <div id="friendDetail"></div>
+      </div>
+    </div>
+
+    <!-- ONGLET 4 : CLASSEMENT -->
+    <div id="tabRank" class="hidden">
+      <div class="banner" style="font-size:0.8rem;">
+        Barème : Top 15 = <b>+1 pt</b> · Top 5 = <b>+3 pts</b> · Miss France = <b>+6 pts</b>
+      </div>
+      <div id="rankList"></div>
+    </div>
+
+    <!-- ONGLET 5 : ADMIN (uniquement si ?admin=1234) -->
+    <div id="tabAdmin" class="hidden">
+      <div class="card-box">
+        <h2 class="section-title">🎛️ Pilotage de la soirée</h2>
+        <div class="switch-row">
+          <span>Pronostics ouverts (modifiables)</span>
+          <button id="toggleOpenBtn" class="btn btn-sm"></button>
+        </div>
+        <div class="switch-row">
+          <span>Grilles des copines visibles</span>
+          <button id="toggleVisBtn" class="btn btn-sm"></button>
+        </div>
+      </div>
+      <div class="step-tabs">
+        <div class="step-tab active" data-admin-step="15">Vrai Top 15 (<span id="ac15">0</span>/15)</div>
+        <div class="step-tab" data-admin-step="5">Vrai Top 5 (<span id="ac5">0</span>/5)</div>
+        <div class="step-tab" data-admin-step="1">Miss France (<span id="ac1">0</span>/1)</div>
+      </div>
+      <div id="adminGrid" class="miss-grid"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- BARRE NAVIGATION BAS -->
+<nav id="bottomNav" class="bottom-nav hidden">
+  <button class="nav-btn active" data-tab="tabProno"><span class="ico">👑</span>Ma grille</button>
+  <button class="nav-btn" data-tab="tabNotes"><span class="ico">📝</span>Notes</button>
+  <button class="nav-btn" data-tab="tabFriends"><span class="ico">👯‍♀️</span>Copines</button>
+  <button class="nav-btn" data-tab="tabRank"><span class="ico">🏆</span>Podium</button>
+  <button class="nav-btn hidden" id="navAdminBtn" data-tab="tabAdmin"><span class="ico">⚙️</span>Admin</button>
+</nav>
+
+<!-- MODALE ZOOM -->
+<div id="zoomModal" class="modal hidden" onclick="this.classList.add('hidden')">
+  <img id="zoomImg" src="" alt="">
+  <p id="zoomTitle"></p>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://nruvilnemzbwynjorbil.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_hscY6RRgMVFYmMv_qijDLQ_NaqbcdJ4';
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const missList = [
+    { id: "alsace", region: "Alsace", photo: "photos/alsace.jpg" },
+    { id: "aquitaine", region: "Aquitaine", photo: "photos/aquitaine.jpg" },
+    { id: "auvergne", region: "Auvergne", photo: "photos/auvergne.jpg" },
+    { id: "bourgogne", region: "Bourgogne", photo: "photos/bourgogne.jpg" },
+    { id: "bretagne", region: "Bretagne", photo: "photos/bretagne.jpg" },
+    { id: "centre-val-de-loire", region: "Centre-Val de Loire", photo: "photos/centre-val-de-loire.jpg" },
+    { id: "champagne-ardenne", region: "Champagne-Ardenne", photo: "photos/champagne-ardenne.jpg" },
+    { id: "corse", region: "Corse", photo: "photos/corse.jpg" },
+    { id: "cote-d-azur", region: "Côte d'Azur", photo: "photos/cote-d-azur.jpg" },
+    { id: "franche-comte", region: "Franche-Comté", photo: "photos/franche-comte.jpg" },
+    { id: "guadeloupe", region: "Guadeloupe", photo: "photos/guadeloupe.jpg" },
+    { id: "guyane", region: "Guyane", photo: "photos/guyane.jpg" },
+    { id: "ile-de-france", region: "Île-de-France", photo: "photos/ile-de-france.jpg" },
+    { id: "languedoc", region: "Languedoc", photo: "photos/languedoc.jpg" },
+    { id: "limousin", region: "Limousin", photo: "photos/limousin.jpg" },
+    { id: "lorraine", region: "Lorraine", photo: "photos/lorraine.jpg" },
+    { id: "martinique", region: "Martinique", photo: "photos/martinique.jpg" },
+    { id: "mayotte", region: "Mayotte", photo: "photos/mayotte.jpg" },
+    { id: "midi-pyrenees", region: "Midi-Pyrénées", photo: "photos/midi-pyrenees.jpg" },
+    { id: "nord-pas-de-calais", region: "Nord-Pas-de-Calais", photo: "photos/nord-pas-de-calais.jpg" },
+    { id: "normandie", region: "Normandie", photo: "photos/normandie.jpg" },
+    { id: "nouvelle-caledonie", region: "Nouvelle-Calédonie", photo: "photos/nouvelle-caledonie.jpg" },
+    { id: "pays-de-la-loire", region: "Pays de la Loire", photo: "photos/pays-de-la-loire.jpg" },
+    { id: "picardie", region: "Picardie", photo: "photos/picardie.jpg" },
+    { id: "poitou-charentes", region: "Poitou-Charentes", photo: "photos/poitou-charentes.jpg" },
+    { id: "provence", region: "Provence", photo: "photos/provence.jpg" },
+    { id: "reunion", region: "Réunion", photo: "photos/reunion.jpg" },
+    { id: "rhone-alpes", region: "Rhône-Alpes", photo: "photos/rhone-alpes.jpg" },
+    { id: "roussillon", region: "Roussillon", photo: "photos/roussillon.jpg" },
+    { id: "saint-martin-saint-barthelemy", region: "Saint-Martin / Saint-Barthélemy", photo: "photos/saint-martin-saint-barthelemy.jpg" },
+    { id: "tahiti", region: "Tahiti", photo: "photos/tahiti.jpg" }
+  ];
+
+  const TABLEAUX = [
+    { key: 't1', label: '1. Ouverture' },
+    { key: 't2', label: '2. Régional' },
+    { key: 't3', label: '3. Maillot' },
+    { key: 't4', label: '4. Soirée' },
+    { key: 't5', label: '5. Discours' },
+    { key: 'bilan', label: '📊 Bilan notes' }
+  ];
+
+  const isAdmin = new URLSearchParams(location.search).get('admin') === '1234';
+  let players = [];
+  let state = { votes_ouverts: true, votes_visibles: false, reel_top15: [], reel_top5: [], reel_gagnante: null };
+  let me = null;
+  let currentStep = 15;
+  let adminStep = 15;
+  let currentTableau = 't1';
+  let noteOnlyTop15 = false;
+  let bilanGroupMode = false;
+  let selectedFriendId = null;
+  let tempSelfieB64 = null;
+  let saveTimer = null;
+
+  async function init() {
+    await loadAll();
+    subscribeRealtime();
+
+    if (isAdmin) document.getElementById('navAdminBtn').classList.remove('hidden');
+
+    const savedId = localStorage.getItem('miss_player_id');
+    if (savedId) {
+      me = players.find(p => p.id === savedId) || null;
+    }
+
+    if (me) showApp();
+    else showAuth();
+  }
+
+  async function loadAll() {
+    const { data: pData } = await sb.from('joueuses').select('*').order('updated_at', { ascending: true });
+    if (pData) players = pData;
+
+    const { data: sData } = await sb.from('etat_soiree').select('*').eq('id', 1).single();
+    if (sData) state = sData;
+
+    if (me) {
+      const fresh = players.find(p => p.id === me.id);
+      if (fresh) me = fresh;
+    }
+  }
+
+  function subscribeRealtime() {
+    sb.channel('live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'joueuses' }, async () => {
+        await loadAll();
+        renderAll();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'etat_soiree' }, async () => {
+        await loadAll();
+        renderAll();
+      })
+      .subscribe();
+  }
+
+  // --- SELFIE & AUTH ---
+  document.getElementById('selfieInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const size = 250;
+        canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const min = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - min) / 2, (img.height - min) / 2, min, min, 0, 0, size, size);
+        tempSelfieB64 = canvas.toDataURL('image/jpeg', 0.72);
+        document.getElementById('selfiePreview').src = tempSelfieB64;
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('createProfileBtn').addEventListener('click', async () => {
+    const pin = document.getElementById('pinInput').value.trim();
+    const prenom = document.getElementById('prenomInput').value.trim() || 'Copine';
+    if (!tempSelfieB64) return alert('Prends d’abord un selfie (ou choisis une photo) !');
+    if (!/^\d{4}$/.test(pin)) return alert('Choisis un code PIN à 4 chiffres.');
+
+    const { data, error } = await sb.from('joueuses').insert({
+      prenom, pin, selfie_b64: tempSelfieB64, top15: [], top5: [], favorite: null, notes: {}
+    }).select().single();
+
+    if (error) return alert('Erreur : ' + error.message);
+    me = data;
+    localStorage.setItem('miss_player_id', me.id);
+    await loadAll();
+    showApp();
+  });
+
+  function showAuth() {
+    document.getElementById('authView').classList.remove('hidden');
+    document.getElementById('appView').classList.add('hidden');
+    document.getElementById('bottomNav').classList.add('hidden');
+    document.getElementById('headerAvatar').classList.add('hidden');
+    if (players.length > 0) {
+      document.getElementById('existingBox').classList.remove('hidden');
+      document.getElementById('existingList').innerHTML = players.map(p => `
+        <div class="avatar-chip" onclick="loginExisting('${p.id}')">
+          <img src="${p.selfie_b64}" alt="">
+          <span>${p.prenom}</span>
+        </div>
+      `).join('');
+    }
+  }
+
+  window.switchUser = () => {
+    if (confirm('Changer de profil ou créer une nouvelle joueuse ?')) {
+      localStorage.removeItem('miss_player_id');
+      me = null;
+      showAuth();
+    }
+  };
+
+  window.loginExisting = (id) => {
+    const p = players.find(x => x.id === id);
+    if (!p) return;
+    const pin = prompt(`Entre le code PIN de ${p.prenom} :`);
+    if (pin === p.pin) {
+      me = p;
+      localStorage.setItem('miss_player_id', me.id);
+      showApp();
+    } else if (pin !== null) {
+      alert('Mauvais code PIN !');
+    }
+  };
+
+  function showApp() {
+    document.getElementById('authView').classList.add('hidden');
+    document.getElementById('appView').classList.remove('hidden');
+    document.getElementById('bottomNav').classList.remove('hidden');
+    const av = document.getElementById('headerAvatar');
+    av.src = me.selfie_b64;
+    av.classList.remove('hidden');
+    renderAll();
+  }
+
+  // --- NAVIGATION ---
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      ['tabProno', 'tabNotes', 'tabFriends', 'tabRank', 'tabAdmin'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== btn.dataset.tab);
+      });
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll('[data-step]').forEach(tab => {
+    tab.addEventListener('click', () => {
+      currentStep = Number(tab.dataset.step);
+      document.querySelectorAll('[data-step]').forEach(t => t.classList.toggle('active', t === tab));
+      renderProno();
+    });
+  });
+
+  document.querySelectorAll('[data-admin-step]').forEach(tab => {
+    tab.addEventListener('click', () => {
+      adminStep = Number(tab.dataset.adminStep);
+      document.querySelectorAll('[data-admin-step]').forEach(t => t.classList.toggle('active', t === tab));
+      renderAdmin();
+    });
+  });
+
+  // --- SAUVEGARDE ---
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => {
+      await sb.from('joueuses').update({
+        top15: me.top15,
+        top5: me.top5,
+        favorite: me.favorite,
+        notes: me.notes || {},
+        updated_at: new Date().toISOString()
+      }).eq('id', me.id);
+      const b = document.getElementById('saveBadge');
+      b.classList.add('show');
+      setTimeout(() => b.classList.remove('show'), 1800);
+    }, 350);
+  }
+
+  // --- PRONOSTICS & CASCADE ---
+  function toggleMiss(id) {
+    if (!state.votes_ouverts) return;
+    let t15 = [...(me.top15 || [])];
+    let t5 = [...(me.top5 || [])];
+    let fav = me.favorite || null;
+
+    if (currentStep === 15) {
+      if (t15.includes(id)) {
+        t15 = t15.filter(x => x !== id);
+        t5 = t5.filter(x => x !== id);
+        if (fav === id) fav = null;
+      } else {
+        if (t15.length >= 15) return alert('Ton Top 15 est déjà complet ! Décoche une Miss d’abord.');
+        t15.push(id);
+      }
+    } else if (currentStep === 5) {
+      if (t5.includes(id)) {
+        t5 = t5.filter(x => x !== id);
+        if (fav === id) fav = null;
+      } else {
+        if (t5.length >= 5) return alert('Ton Top 5 est déjà complet !');
+        t5.push(id);
+      }
+    } else if (currentStep === 1) {
+      fav = (fav === id) ? null : id;
+    }
+
+    me.top15 = t15; me.top5 = t5; me.favorite = fav;
+    renderProno();
+    scheduleSave();
+  }
+
+  function isEliminated(missId) {
+    if (state.reel_top5?.length === 5 && !state.reel_top5.includes(missId)) return true;
+    if (state.reel_top15?.length === 15 && !state.reel_top15.includes(missId)) return true;
+    return false;
+  }
+
+  function getMissAvg(playerObj, missId) {
+    const n = (playerObj?.notes || {})[missId];
+    if (!n) return null;
+    const vals = Object.values(n).filter(v => typeof v === 'number');
+    if (vals.length === 0) return null;
+    return (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+  }
+
+  function renderProno() {
+    if (!me) return;
+    const t15 = me.top15 || [], t5 = me.top5 || [], fav = me.favorite;
+    document.getElementById('c15').textContent = t15.length;
+    document.getElementById('c5').textContent = t5.length;
+    document.getElementById('c1').textContent = fav ? 1 : 0;
+
+    const banner = document.getElementById('statusBanner');
+    if (!state.votes_ouverts) {
+      banner.className = 'banner lock';
+      banner.textContent = '🔒 Pronostics verrouillés pour la soirée. Bonne chance !';
+    } else if (t15.length === 15 && t5.length === 5 && fav) {
+      banner.className = 'banner ok';
+      banner.textContent = '✅ Ta grille est complète ! Tu peux encore la modifier avant le début.';
+    } else {
+      banner.className = 'banner';
+      banner.textContent = `⏳ Grille en cours : Top 15 (${t15.length}/15) · Top 5 (${t5.length}/5) · Favorite (${fav ? 1 : 0}/1)`;
+    }
+
+    let list = missList;
+    if (currentStep === 5) list = missList.filter(m => t15.includes(m.id));
+    if (currentStep === 1) list = missList.filter(m => t5.includes(m.id));
+
+    if (list.length === 0) {
+      document.getElementById('pronoGrid').innerHTML = `<p style="grid-column:1/-1; color:var(--muted); text-align:center; padding:24px;">Sélectionne d'abord des Miss à l'étape précédente.</p>`;
+      return;
+    }
+
+    document.getElementById('pronoGrid').innerHTML = list.map(m => {
+      const sel = (currentStep === 15 && t15.includes(m.id)) ||
+                  (currentStep === 5 && t5.includes(m.id)) ||
+                  (currentStep === 1 && fav === m.id);
+      const elim = isEliminated(m.id);
+      const avg = getMissAvg(me, m.id);
+      return `
+        <div class="miss-card ${sel ? 'selected' : ''} ${elim ? 'eliminated' : ''}" onclick="toggleMiss('${m.id}')">
+          ${sel ? `<div class="miss-check">${currentStep === 1 ? '👑' : '✓'}</div>` : ''}
+          ${avg ? `<div class="miss-note-pill">⭐ ${avg}</div>` : ''}
+          <button class="zoom-btn" onclick="event.stopPropagation(); openZoom('${m.photo}', '${m.region.replace(/'/g, "\\'")}')">🔍</button>
+          <img src="${m.photo}" loading="lazy" alt="${m.region}">
+          <div class="miss-label">${m.region}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // --- NOTES PAR TABLEAU ---
+  document.getElementById('toggleNoteFilterBtn').addEventListener('click', () => {
+    noteOnlyTop15 = !noteOnlyTop15;
+    document.getElementById('toggleNoteFilterBtn').textContent = noteOnlyTop15 ? 'Mon Top 15' : 'Toutes (31)';
+    renderNotes();
+  });
+
+  window.setMissNote = (missId, score) => {
+    if (!me.notes) me.notes = {};
+    if (!me.notes[missId]) me.notes[missId] = {};
+    if (me.notes[missId][currentTableau] === score) {
+      delete me.notes[missId][currentTableau];
+    } else {
+      me.notes[missId][currentTableau] = score;
+    }
+    renderNotes();
+    scheduleSave();
+  };
+
+  function renderNotes() {
+    if (!me) return;
+    document.getElementById('tableauBar').innerHTML = TABLEAUX.map(t => `
+      <div class="tab-pill ${currentTableau === t.key ? 'active' : ''}" onclick="currentTableau='${t.key}'; renderNotes();">
+        ${t.label}
+      </div>
+    `).join('');
+
+    const content = document.getElementById('notesContent');
+    const desc = document.getElementById('tableauDesc');
+    const filterBtn = document.getElementById('toggleNoteFilterBtn');
+
+    if (currentTableau === 'bilan') {
+      desc.textContent = bilanGroupMode ? 'Moyenne générale du groupe (copines)' : 'Tes moyennes personnelles';
+      filterBtn.textContent = bilanGroupMode ? 'Voir mes notes' : 'Voir moyenne groupe';
+      filterBtn.onclick = () => { bilanGroupMode = !bilanGroupMode; renderNotes(); };
+
+      const ranked = missList.map(m => {
+        let avg = null;
+        let count = 0;
+        if (!bilanGroupMode) {
+          avg = getMissAvg(me, m.id);
+          count = Object.keys((me.notes || {})[m.id] || {}).length;
+        } else {
+          const allAvgs = players.map(p => getMissAvg(p, m.id)).filter(v => v !== null).map(Number);
+          if (allAvgs.length > 0) {
+            avg = (allAvgs.reduce((a, b) => a + b, 0) / allAvgs.length).toFixed(1);
+            count = allAvgs.length;
+          }
+        }
+        return { ...m, avg: avg ? Number(avg) : -1, avgText: avg, count };
+      }).sort((a, b) => b.avg - a.avg);
+
+      content.innerHTML = ranked.map((m, idx) => `
+        <div class="rank-row">
+          <div class="rank-pos">${m.avg >= 0 ? (idx + 1) : '-'}</div>
+          <img src="${m.photo}" style="border-radius:10px; height:52px;" onclick="openZoom('${m.photo}', '${m.region.replace(/'/g, "\\'")}')">
+          <div class="rank-info">
+            <div style="font-weight:700;">${m.region}</div>
+            <div style="font-size:0.75rem; color:var(--muted);">
+              ${m.avg >= 0 ? (bilanGroupMode ? `${m.count} jurée(s)` : `${m.count} tableau(x) noté(s)`) : 'Pas encore notée'}
+            </div>
+          </div>
+          <div class="rank-pts" style="color:var(--gold);">${m.avgText ? m.avgText + '/10' : '—'}</div>
+        </div>
+      `).join('');
+      return;
+    }
+
+    // Mode notation d'un tableau précis
+    const tabObj = TABLEAUX.find(t => t.key === currentTableau);
+    desc.textContent = `Tableau : ${tabObj.label} (sur 10)`;
+    filterBtn.textContent = noteOnlyTop15 ? 'Mon Top 15' : 'Toutes (31)';
+    filterBtn.onclick = () => { noteOnlyTop15 = !noteOnlyTop15; renderNotes(); };
+
+    let list = missList;
+    if (noteOnlyTop15 && (me.top15 || []).length > 0) {
+      list = missList.filter(m => me.top15.includes(m.id));
+    }
+
+    content.innerHTML = list.map(m => {
+      const curNote = ((me.notes || {})[m.id] || {})[currentTableau] || null;
+      const avg = getMissAvg(me, m.id);
+      return `
+        <div class="note-card">
+          <div class="note-card-top">
+            <img src="${m.photo}" loading="lazy" onclick="openZoom('${m.photo}', '${m.region.replace(/'/g, "\\'")}')">
+            <div class="note-card-info">
+              <div class="note-card-name">${m.region}</div>
+              <div class="note-card-avg">${avg ? `⭐ Moyenne : ${avg}/10` : 'Aucune note enregistrée'}</div>
+            </div>
+            ${curNote ? `<div style="font-weight:800; color:var(--gold); font-size:1.1rem;">${curNote}/10</div>` : ''}
+          </div>
+          <div class="score-buttons">
+            ${[1,2,3,4,5,6,7,8,9,10].map(n => `
+              <button class="score-btn ${curNote === n ? 'active' : ''}" onclick="setMissNote('${m.id}', ${n})">${n}</button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // --- VUE COPINES ---
+  function renderFriends() {
+    const locked = !state.votes_visibles && !isAdmin;
+    document.getElementById('friendsLocked').classList.toggle('hidden', !locked);
+    document.getElementById('friendsContent').classList.toggle('hidden', locked);
+    if (locked) return;
+
+    if (!selectedFriendId && players.length > 0) selectedFriendId = players[0].id;
+
+    document.getElementById('friendsAvatars').innerHTML = players.map(p => {
+      const complete = (p.top15?.length === 15 && p.top5?.length === 5 && p.favorite);
+      return `
+        <div class="avatar-chip ${p.id === selectedFriendId ? 'active' : ''}" onclick="selectedFriendId='${p.id}'; renderFriends();">
+          <img src="${p.selfie_b64}" alt="">
+          <span>${complete ? '✅ ' : '⏳ '}${p.prenom}</span>
+        </div>
+      `;
+    }).join('');
+
+    const f = players.find(p => p.id === selectedFriendId);
+    if (!f) return;
+
+    const favMiss = missList.find(m => m.id === f.favorite);
+    const top5Miss = missList.filter(m => (f.top5 || []).includes(m.id));
+    const top15Miss = missList.filter(m => (f.top15 || []).includes(m.id) && !(f.top5 || []).includes(m.id));
+
+    document.getElementById('friendDetail').innerHTML = `
+      <div class="card-box">
+        <h3 class="section-title">👑 Favorite de ${f.prenom}</h3>
+        ${favMiss ? `<div class="miss-grid"><div class="miss-card selected ${isEliminated(favMiss.id)?'eliminated':''}"><img src="${favMiss.photo}"><div class="miss-label">${favMiss.region}</div></div></div>` : '<p style="color:var(--muted)">Non choisie</p>'}
+        <h3 class="section-title" style="margin-top:16px;">⭐ Son Top 5</h3>
+        <div class="miss-grid">${top5Miss.map(m => `<div class="miss-card ${isEliminated(m.id)?'eliminated':''}"><img src="${m.photo}"><div class="miss-label">${m.region}</div></div>`).join('')}</div>
+        <h3 style="color:var(--muted); margin:16px 0 10px; font-size:0.88rem;">Reste de son Top 15</h3>
+        <div class="miss-grid">${top15Miss.map(m => `<div class="miss-card ${isEliminated(m.id)?'eliminated':''}"><img src="${m.photo}"><div class="miss-label">${m.region}</div></div>`).join('')}</div>
+      </div>
+    `;
+  }
+
+  // --- CLASSEMENT ---
+  function calcScore(p) {
+    let pts = 0;
+    const r15 = state.reel_top15 || [];
+    const r5 = state.reel_top5 || [];
+    (p.top15 || []).forEach(id => { if (r15.includes(id)) pts += 1; });
+    (p.top5 || []).forEach(id => { if (r5.includes(id)) pts += 3; });
+    if (state.reel_gagnante && p.favorite === state.reel_gagnante) pts += 6;
+    return pts;
+  }
+
+  function renderRank() {
+    const sorted = [...players].map(p => ({ ...p, pts: calcScore(p) })).sort((a, b) => b.pts - a.pts);
+    document.getElementById('rankList').innerHTML = sorted.map((p, i) => `
+      <div class="rank-row">
+        <div class="rank-pos">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1)}</div>
+        <img src="${p.selfie_b64}" alt="">
+        <div class="rank-info">
+          <div style="font-weight:700;">${p.prenom}</div>
+          <div style="font-size:0.75rem; color:var(--muted);">
+            ${p.favorite ? '👑 ' + (missList.find(m => m.id === p.favorite)?.region || '') : 'Grille incomplète'}
+          </div>
+        </div>
+        <div class="rank-pts">${p.pts} pts</div>
+      </div>
+    `).join('');
+  }
+
+  // --- ADMIN ---
+  function renderAdmin() {
+    if (!isAdmin) return;
+    const bOpen = document.getElementById('toggleOpenBtn');
+    bOpen.textContent = state.votes_ouverts ? 'OUVERTS' : 'VERROUILLÉS';
+    bOpen.style.background = state.votes_ouverts ? 'var(--ok)' : 'var(--danger)';
+
+    const bVis = document.getElementById('toggleVisBtn');
+    bVis.textContent = state.votes_visibles ? 'VISIBLES' : 'MASQUÉES';
+    bVis.style.background = state.votes_visibles ? 'var(--ok)' : 'var(--muted)';
+
+    const r15 = state.reel_top15 || [], r5 = state.reel_top5 || [], rg = state.reel_gagnante;
+    document.getElementById('ac15').textContent = r15.length;
+    document.getElementById('ac5').textContent = r5.length;
+    document.getElementById('ac1').textContent = rg ? 1 : 0;
+
+    let list = missList;
+    if (adminStep === 5) list = missList.filter(m => r15.includes(m.id));
+    if (adminStep === 1) list = missList.filter(m => r5.includes(m.id));
+
+    document.getElementById('adminGrid').innerHTML = list.map(m => {
+      const sel = (adminStep === 15 && r15.includes(m.id)) ||
+                  (adminStep === 5 && r5.includes(m.id)) ||
+                  (adminStep === 1 && rg === m.id);
+      return `
+        <div class="miss-card ${sel ? 'selected' : ''}" onclick="toggleAdminMiss('${m.id}')">
+          ${sel ? `<div class="miss-check">✓</div>` : ''}
+          <img src="${m.photo}" loading="lazy">
+          <div class="miss-label">${m.region}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('toggleOpenBtn').addEventListener('click', async () => {
+    await sb.from('etat_soiree').update({ votes_ouverts: !state.votes_ouverts }).eq('id', 1);
+  });
+
+  document.getElementById('toggleVisBtn').addEventListener('click', async () => {
+    await sb.from('etat_soiree').update({ votes_visibles: !state.votes_visibles }).eq('id', 1);
+  });
+
+  window.toggleAdminMiss = async (id) => {
+    let r15 = [...(state.reel_top15 || [])];
+    let r5 = [...(state.reel_top5 || [])];
+    let rg = state.reel_gagnante || null;
+
+    if (adminStep === 15) {
+      r15 = r15.includes(id) ? r15.filter(x => x !== id) : [...r15, id];
+      r5 = r5.filter(x => r15.includes(x));
+      if (!r15.includes(rg)) rg = null;
+    } else if (adminStep === 5) {
+      r5 = r5.includes(id) ? r5.filter(x => x !== id) : [...r5, id];
+      if (!r5.includes(rg)) rg = null;
+    } else {
+      rg = (rg === id) ? null : id;
+    }
+    await sb.from('etat_soiree').update({ reel_top15: r15, reel_top5: r5, reel_gagnante: rg }).eq('id', 1);
+  };
+
+  window.openZoom = (src, title) => {
+    document.getElementById('zoomImg').src = src;
+    document.getElementById('zoomTitle').textContent = title;
+    document.getElementById('zoomModal').classList.remove('hidden');
+  };
+
+  function renderAll() {
+    renderProno();
+    renderNotes();
+    renderFriends();
+    renderRank();
+    renderAdmin();
+  }
+
+  init();
+</script>
+</body>
+</html>
