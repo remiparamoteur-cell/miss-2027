@@ -857,7 +857,7 @@
     scheduleSave();
   };
 
-  function renderNotes() {
+function renderNotes() {
     if (!me) return;
     document.getElementById('tableauBar').innerHTML = TABLEAUX.map(t => `
       <div class="tab-pill ${currentTableau === t.key ? 'active' : ''}" onclick="currentTableau='${t.key}'; noteShowAll=false; renderNotes();">
@@ -870,6 +870,7 @@
     const filterBtn = document.getElementById('toggleNoteFilterBtn');
 
     if (currentTableau === 'bilan') {
+      filterBtn.classList.remove('hidden');
       desc.textContent = bilanGroupMode ? 'Moyenne générale du groupe (copines)' : 'Tes moyennes personnelles';
       filterBtn.textContent = bilanGroupMode ? 'Voir mes notes' : 'Moyenne groupe';
       filterBtn.onclick = () => { bilanGroupMode = !bilanGroupMode; renderNotes(); };
@@ -909,27 +910,62 @@
     const tabObj = TABLEAUX.find(t => t.key === currentTableau);
     let list = missList;
 
-    if (tabObj.scope === 'top5' && state.reel_top5.length > 0 && !noteShowAll) {
-      list = missList.filter(m => state.reel_top5.includes(m.id));
-      desc.textContent = `${tabObj.label} — Top 5 finalistes`;
-      filterBtn.textContent = 'Voir les 31';
-      filterBtn.onclick = () => { noteShowAll = true; renderNotes(); };
-    } else if (tabObj.scope === 'top12' && state.reel_top15.length > 0 && !noteShowAll) {
-      list = missList.filter(m => state.reel_top15.includes(m.id));
-      desc.textContent = `${tabObj.label} — 12 qualifiées`;
-      filterBtn.textContent = 'Voir les 31';
-      filterBtn.onclick = () => { noteShowAll = true; renderNotes(); };
-    } else if ((tabObj.scope === 'top12' && state.reel_top15.length > 0) || (tabObj.scope === 'top5' && state.reel_top5.length > 0)) {
-      desc.textContent = `${tabObj.label} — Toutes (31)`;
-      filterBtn.textContent = tabObj.scope === 'top5' ? 'Filtrer Top 5' : 'Filtrer Top 12';
-      filterBtn.onclick = () => { noteShowAll = false; renderNotes(); };
-    } else {
-      desc.textContent = `${tabObj.label} (1 note / 10)`;
-      if (noteMyTop12Only && (me.top15 || []).length > 0) {
-        list = missList.filter(m => me.top15.includes(m.id));
+    if (tabObj.scope === 'all') {
+      desc.textContent = `${tabObj.label} — Les 31 Miss (1 note / 10)`;
+      filterBtn.classList.add('hidden');
+    } else if (tabObj.scope === 'top12') {
+      filterBtn.classList.remove('hidden');
+      if (state.reel_top15.length > 0) {
+        if (!noteShowAll) {
+          list = missList.filter(m => state.reel_top15.includes(m.id));
+          desc.textContent = `${tabObj.label} — Vrai Top 12 (${list.length})`;
+          filterBtn.textContent = 'Voir les 31';
+          filterBtn.onclick = () => { noteShowAll = true; renderNotes(); };
+        } else {
+          desc.textContent = `${tabObj.label} — Toutes (31)`;
+          filterBtn.textContent = 'Vrai Top 12';
+          filterBtn.onclick = () => { noteShowAll = false; renderNotes(); };
+        }
+      } else {
+        if (!noteShowAll) {
+          desc.textContent = `${tabObj.label} — Réservé au vrai Top 12`;
+          filterBtn.textContent = 'Voir les 31 quand même';
+          filterBtn.onclick = () => { noteShowAll = true; renderNotes(); };
+          content.innerHTML = `<div class="banner">⏳ En attente de l'annonce du <b>vrai Top 12</b>. Dès que l'Admin coche les 12 qualifiées, elles apparaîtront ici automatiquement.</div>`;
+          return;
+        } else {
+          desc.textContent = `${tabObj.label} — Toutes (mode secours)`;
+          filterBtn.textContent = 'Masquer';
+          filterBtn.onclick = () => { noteShowAll = false; renderNotes(); };
+        }
       }
-      filterBtn.textContent = noteMyTop12Only ? 'Mon Top 12' : 'Toutes (31)';
-      filterBtn.onclick = () => { noteMyTop12Only = !noteMyTop12Only; renderNotes(); };
+    } else if (tabObj.scope === 'top5') {
+      filterBtn.classList.remove('hidden');
+      if (state.reel_top5.length > 0) {
+        if (!noteShowAll) {
+          list = missList.filter(m => state.reel_top5.includes(m.id));
+          desc.textContent = `${tabObj.label} — Vrai Top 5 (${list.length})`;
+          filterBtn.textContent = 'Voir les 31';
+          filterBtn.onclick = () => { noteShowAll = true; renderNotes(); };
+        } else {
+          desc.textContent = `${tabObj.label} — Toutes (31)`;
+          filterBtn.textContent = 'Vrai Top 5';
+          filterBtn.onclick = () => { noteShowAll = false; renderNotes(); };
+        }
+      } else {
+        if (!noteShowAll) {
+          desc.textContent = `${tabObj.label} — Réservé au vrai Top 5`;
+          filterBtn.textContent = state.reel_top15.length > 0 ? 'Voir le Top 12' : 'Voir les 31';
+          filterBtn.onclick = () => { noteShowAll = true; renderNotes(); };
+          content.innerHTML = `<div class="banner">⏳ En attente de l'annonce du <b>vrai Top 5</b>. Dès que l'Admin coche les 5 finalistes, elles apparaîtront ici automatiquement.</div>`;
+          return;
+        } else {
+          list = state.reel_top15.length > 0 ? missList.filter(m => state.reel_top15.includes(m.id)) : missList;
+          desc.textContent = `${tabObj.label} — Mode secours`;
+          filterBtn.textContent = 'Masquer';
+          filterBtn.onclick = () => { noteShowAll = false; renderNotes(); };
+        }
+      }
     }
 
     content.innerHTML = list.map(m => {
