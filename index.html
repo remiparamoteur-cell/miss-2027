@@ -378,6 +378,13 @@
         <span id="tableauDesc">Note chaque candidate sur 10</span>
         <button class="btn btn-outline btn-sm" id="toggleNoteFilterBtn">Toutes (31)</button>
       </div>
+      <div id="notesTools" style="display:flex; gap:8px; align-items:center; margin-bottom:12px;">
+        <div style="position:relative; flex:1;">
+          <input type="text" id="noteSearchInput" placeholder="🔍 Chercher une région..." style="margin-bottom:0; padding:9px 32px 9px 12px; font-size:0.85rem;">
+          <button id="clearNoteSearchBtn" class="hidden" style="position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--muted); font-size:1rem; cursor:pointer; padding:4px;">✕</button>
+        </div>
+        <button class="btn btn-outline btn-sm" id="toggleHideRatedBtn" style="white-space:nowrap; padding:9px 10px;">Masquer notées</button>
+      </div>
       <div id="notesContent"></div>
     </div>
 
@@ -534,7 +541,8 @@
   let currentLiveTab = 1;
   let currentTableau = 't1';
   let noteShowAll = false;
-  let noteMyTop12Only = false;
+  let noteSearch = '';
+  let noteHideRated = false;
   let bilanGroupMode = false;
   let selectedFriendId = null;
   let tempSelfieB64 = null;
@@ -857,10 +865,32 @@
     scheduleSave();
   };
 
-function renderNotes() {
+function normTxt(s) {
+    return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  document.getElementById('noteSearchInput').addEventListener('input', (e) => {
+    noteSearch = e.target.value;
+    document.getElementById('clearNoteSearchBtn').classList.toggle('hidden', !noteSearch);
+    renderNotes();
+  });
+
+  document.getElementById('clearNoteSearchBtn').addEventListener('click', () => {
+    noteSearch = '';
+    document.getElementById('noteSearchInput').value = '';
+    document.getElementById('clearNoteSearchBtn').classList.add('hidden');
+    renderNotes();
+  });
+
+  document.getElementById('toggleHideRatedBtn').addEventListener('click', () => {
+    noteHideRated = !noteHideRated;
+    renderNotes();
+  });
+
+  function renderNotes() {
     if (!me) return;
     document.getElementById('tableauBar').innerHTML = TABLEAUX.map(t => `
-      <div class="tab-pill ${currentTableau === t.key ? 'active' : ''}" onclick="currentTableau='${t.key}'; noteShowAll=false; renderNotes();">
+      <div class="tab-pill ${currentTableau === t.key ? 'active' : ''}" onclick="currentTableau='${t.key}'; noteShowAll=false; noteSearch=''; document.getElementById('noteSearchInput').value=''; document.getElementById('clearNoteSearchBtn').classList.add('hidden'); renderNotes();">
         ${t.label}
       </div>
     `).join('');
@@ -868,8 +898,10 @@ function renderNotes() {
     const content = document.getElementById('notesContent');
     const desc = document.getElementById('tableauDesc');
     const filterBtn = document.getElementById('toggleNoteFilterBtn');
+    const tools = document.getElementById('notesTools');
 
     if (currentTableau === 'bilan') {
+      tools.classList.add('hidden');
       filterBtn.classList.remove('hidden');
       desc.textContent = bilanGroupMode ? 'Moyenne générale du groupe (copines)' : 'Tes moyennes personnelles';
       filterBtn.textContent = bilanGroupMode ? 'Voir mes notes' : 'Moyenne groupe';
@@ -928,6 +960,7 @@ function renderNotes() {
         }
       } else {
         if (!noteShowAll) {
+          tools.classList.add('hidden');
           desc.textContent = `${tabObj.label} — Réservé au vrai Top 12`;
           filterBtn.textContent = 'Voir les 31 quand même';
           filterBtn.onclick = () => { noteShowAll = true; renderNotes(); };
@@ -954,6 +987,7 @@ function renderNotes() {
         }
       } else {
         if (!noteShowAll) {
+          tools.classList.add('hidden');
           desc.textContent = `${tabObj.label} — Réservé au vrai Top 5`;
           filterBtn.textContent = state.reel_top15.length > 0 ? 'Voir le Top 12' : 'Voir les 31';
           filterBtn.onclick = () => { noteShowAll = true; renderNotes(); };
@@ -966,6 +1000,28 @@ function renderNotes() {
           filterBtn.onclick = () => { noteShowAll = false; renderNotes(); };
         }
       }
+    }
+
+    tools.classList.remove('hidden');
+
+    const unratedCount = list.filter(m => !(((me.notes || {})[m.id] || {})[currentTableau])).length;
+    const hideBtn = document.getElementById('toggleHideRatedBtn');
+    hideBtn.textContent = noteHideRated ? `À noter (${unratedCount})` : 'Masquer notées';
+    hideBtn.classList.toggle('btn-outline', !noteHideRated);
+
+    if (noteHideRated) {
+      list = list.filter(m => !(((me.notes || {})[m.id] || {})[currentTableau]));
+    }
+    if (noteSearch.trim()) {
+      const q = normTxt(noteSearch.trim());
+      list = list.filter(m => normTxt(m.region).includes(q));
+    }
+
+    if (list.length === 0) {
+      content.innerHTML = noteSearch.trim()
+        ? `<div class="banner">Aucune Miss trouvée pour cette recherche.</div>`
+        : `<div class="banner ok">✅ Toutes les Miss de cette étape sont notées !</div>`;
+      return;
     }
 
     content.innerHTML = list.map(m => {
@@ -990,7 +1046,6 @@ function renderNotes() {
       `;
     }).join('');
   }
-
   // --- ONGLET LIVE (MANCHE 1 TOP 5/12 & MANCHE 2 PODIUM FINAL) ---
   window.toggleLive1 = (missId) => {
     if (!state.live1_ouvert) return;
