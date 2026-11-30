@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Miss France 2027 — Pronostics & Jury</title>
-<link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#08091a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -27,6 +27,7 @@
       --muted: #a6aac9;
       --ok: #34d399;
       --danger: #fb7185;
+      --live: #ef4444;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
@@ -99,7 +100,7 @@
       background: rgba(240, 207, 101, 0.08); color: var(--gold);
       border: 1px solid rgba(240, 207, 101, 0.5); box-shadow: none;
     }
-    .btn-sm { padding: 7px 12px; font-size: 0.8rem; width: auto; border-radius: 8px; }
+    .btn-sm { padding: 7px 12px; font-size: 0.78rem; width: auto; border-radius: 8px; }
 
     input[type="text"], input[type="tel"] {
       width: 100%; padding: 12px 14px; border-radius: 12px;
@@ -111,14 +112,14 @@
     /* Cartes & Conteneurs */
     .card-box {
       background: var(--card); backdrop-filter: blur(12px);
-      border-radius: 18px; padding: 18px;
+      border-radius: 18px; padding: 16px;
       border: 1px solid rgba(240, 207, 101, 0.22);
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
       margin-bottom: 14px;
     }
     .section-title {
       font-family: 'Cinzel', serif; color: var(--gold);
-      font-size: 1rem; letter-spacing: 0.5px; margin-bottom: 10px;
+      font-size: 0.98rem; letter-spacing: 0.5px; margin-bottom: 10px;
     }
 
     /* Onboarding */
@@ -141,21 +142,31 @@
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
       background: rgba(10, 12, 32, 0.96); backdrop-filter: blur(12px);
       border-top: 1px solid rgba(240, 207, 101, 0.28);
-      display: flex; justify-content: space-around; padding: 7px 4px 10px;
+      display: flex; justify-content: space-around; padding: 7px 2px 10px;
     }
     .nav-btn {
-      background: none; border: none; color: var(--muted); font-size: 0.72rem;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 8px;
+      position: relative; background: none; border: none; color: var(--muted); font-size: 0.66rem;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 4px;
     }
-    .nav-btn .ico { font-size: 1.15rem; }
+    .nav-btn .ico { font-size: 1.12rem; }
     .nav-btn.active { color: var(--gold); font-weight: 700; }
+    .live-dot {
+      position: absolute; top: 2px; right: 6px; width: 8px; height: 8px;
+      border-radius: 50%; background: var(--live);
+      box-shadow: 0 0 8px var(--live);
+      animation: pulseLive 1.2s infinite;
+    }
+    @keyframes pulseLive {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
 
-    /* Etapes pronostics & Bandeaux */
+    /* Etapes & Bandeaux */
     .step-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
     .step-tab {
-      flex: 1; padding: 9px 6px; border-radius: 11px; background: var(--card);
+      flex: 1; padding: 9px 5px; border-radius: 11px; background: var(--card);
       border: 1px solid rgba(255,255,255,0.1); color: var(--muted);
-      font-size: 0.78rem; text-align: center; cursor: pointer; transition: 0.15s;
+      font-size: 0.76rem; text-align: center; cursor: pointer; transition: 0.15s;
     }
     .step-tab.active {
       border-color: var(--gold); color: var(--gold);
@@ -165,9 +176,11 @@
     .banner {
       padding: 10px 14px; border-radius: 12px; font-size: 0.82rem; margin-bottom: 12px;
       background: rgba(240, 207, 101, 0.12); border: 1px solid rgba(240, 207, 101, 0.35);
+      line-height: 1.35;
     }
     .banner.ok { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.45); color: var(--ok); }
     .banner.lock { background: rgba(251, 113, 133, 0.12); border-color: rgba(251, 113, 133, 0.45); color: var(--danger); }
+    .banner.live { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.65); color: #fecaca; }
 
     /* Grille des Miss */
     .miss-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -186,9 +199,9 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .miss-check {
-      position: absolute; top: 6px; left: 6px; width: 25px; height: 25px; border-radius: 50%;
+      position: absolute; top: 6px; left: 6px; min-width: 25px; height: 25px; padding: 0 6px; border-radius: 14px;
       background: linear-gradient(135deg, #f5da7b, #c59b27); color: #111;
-      font-weight: 900; font-size: 0.82rem; box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+      font-weight: 900; font-size: 0.75rem; box-shadow: 0 2px 8px rgba(0,0,0,0.55);
       display: flex; align-items: center; justify-content: center;
     }
     .miss-note-pill {
@@ -218,7 +231,7 @@
       background: var(--gold); color: #111; font-weight: 700; border-color: var(--gold);
     }
     .filter-row {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
       margin-bottom: 12px; font-size: 0.8rem; color: var(--muted);
     }
     .note-card {
@@ -244,16 +257,36 @@
       color: #111; border-color: var(--gold);
     }
 
+    /* Live & Podium Slots */
+    .podium-slot {
+      display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+      border-radius: 12px; background: rgba(10, 12, 32, 0.75);
+      border: 1px solid rgba(255,255,255,0.12); margin-bottom: 7px; cursor: pointer;
+    }
+    .podium-slot.active-slot {
+      border-color: var(--gold); background: rgba(240, 207, 101, 0.14);
+      box-shadow: 0 0 12px rgba(240, 207, 101, 0.25);
+    }
+    .podium-slot img { width: 36px; height: 44px; border-radius: 7px; object-fit: cover; border: 1px solid var(--gold); }
+    .podium-rank-tag {
+      font-size: 0.76rem; font-weight: 800; color: var(--gold); min-width: 96px;
+    }
+    .mini-avatars-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .mini-avatars-row img {
+      width: 24px; height: 24px; border-radius: 50%; object-fit: cover;
+      border: 1.5px solid var(--gold);
+    }
+
     /* Classement */
     .rank-row {
       display: flex; align-items: center; gap: 12px; background: var(--card);
       border: 1px solid rgba(240, 207, 101, 0.18);
       padding: 12px; border-radius: 14px; margin-bottom: 8px;
     }
-    .rank-pos { font-size: 1.15rem; font-weight: 800; color: var(--gold); width: 30px; text-align: center; }
+    .rank-pos { font-size: 1.1rem; font-weight: 800; color: var(--gold); width: 30px; text-align: center; }
     .rank-row img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); }
     .rank-info { flex: 1; }
-    .rank-pts { font-size: 1.1rem; font-weight: 800; color: var(--ok); }
+    .rank-pts { font-size: 1.05rem; font-weight: 800; color: var(--ok); text-align: right; }
 
     /* Modale zoom */
     .modal {
@@ -264,14 +297,14 @@
     .modal p { margin-top: 12px; font-family: 'Cinzel', serif; font-size: 1.15rem; font-weight: 700; color: var(--gold); }
 
     /* Admin */
-    .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .switch-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 0.85rem; }
+    .switch-row:last-child { border-bottom: none; }
   </style>
 </head>
 <body>
 
 <header>
   <div class="brand">
-    <!-- Affiche logo.png s'il est dans le dossier, sinon affiche une couronne dorée SVG -->
     <img src="logo.png" alt="Miss France" class="brand-logo"
          onerror="this.style.display='none'; document.getElementById('fallbackCrown').style.display='block';">
     <svg id="fallbackCrown" style="display:none; width:36px; height:36px;" viewBox="0 0 64 64" fill="none">
@@ -327,11 +360,11 @@
   <!-- ECRAN PRINCIPAL -->
   <div id="appView" class="hidden">
 
-    <!-- ONGLET 1 : MA GRILLE -->
+    <!-- ONGLET 1 : MA GRILLE (AVANT SOIRÉE) -->
     <div id="tabProno">
       <div id="statusBanner" class="banner"></div>
       <div class="step-tabs">
-        <div class="step-tab active" data-step="15">Top 15 (<span id="c15">0</span>/15)</div>
+        <div class="step-tab active" data-step="12">Top 12 (<span id="c12">0</span>/12)</div>
         <div class="step-tab" data-step="5">Top 5 (<span id="c5">0</span>/5)</div>
         <div class="step-tab" data-step="1">Favorite (<span id="c1">0</span>/1)</div>
       </div>
@@ -348,7 +381,16 @@
       <div id="notesContent"></div>
     </div>
 
-    <!-- ONGLET 3 : LES COPINES -->
+    <!-- ONGLET 3 : VOTE LIVE -->
+    <div id="tabLive" class="hidden">
+      <div class="step-tabs">
+        <div class="step-tab active" id="liveTab1" onclick="setLiveTab(1)">🔴 Top 5 / 12 (<span id="lc1">0</span>/5)</div>
+        <div class="step-tab" id="liveTab2" onclick="setLiveTab(2)">👑 Podium Final (<span id="lc2">0</span>/5)</div>
+      </div>
+      <div id="liveContent"></div>
+    </div>
+
+    <!-- ONGLET 4 : LES COPINES -->
     <div id="tabFriends" class="hidden">
       <div id="friendsLocked" class="banner lock hidden">
         🔒 Les grilles des copines sont masquées jusqu'au coup d'envoi de l'émission !
@@ -359,33 +401,43 @@
       </div>
     </div>
 
-    <!-- ONGLET 4 : CLASSEMENT -->
+    <!-- ONGLET 5 : CLASSEMENT -->
     <div id="tabRank" class="hidden">
-      <div class="banner" style="font-size:0.8rem;">
-        Barème : Top 15 = <b>+1 pt</b> · Top 5 = <b>+3 pts</b> · Miss France = <b>+6 pts</b>
+      <div class="banner" style="font-size:0.76rem;">
+        <b>Pronos départ :</b> Top 12 (+1) · Top 5 (+3) · Favorite (+6)<br>
+        <b>🔴 Bonus Live :</b> Top 5/12 (+2/Miss) · Podium exact : Miss France (+6), 1re Dauph. (+4), 2e (+3), 3e/4e (+2) · Quinté parfait (+5)
       </div>
       <div id="rankList"></div>
     </div>
 
-    <!-- ONGLET 5 : ADMIN (uniquement si ?admin=1234) -->
+    <!-- ONGLET 6 : ADMIN (uniquement si ?admin=1234) -->
     <div id="tabAdmin" class="hidden">
       <div class="card-box">
         <h2 class="section-title">🎛️ Pilotage de la soirée</h2>
         <div class="switch-row">
-          <span>Pronostics ouverts (modifiables)</span>
+          <span>Pronos de départ (Top 12/5/Fav)</span>
           <button id="toggleOpenBtn" class="btn btn-sm"></button>
         </div>
         <div class="switch-row">
           <span>Grilles des copines visibles</span>
           <button id="toggleVisBtn" class="btn btn-sm"></button>
         </div>
+        <div class="switch-row">
+          <span>🔴 Vote Live 1 (Top 5 parmi 12)</span>
+          <button id="toggleLive1Btn" class="btn btn-sm"></button>
+        </div>
+        <div class="switch-row">
+          <span>👑 Vote Live 2 (Ordre Podium Top 5)</span>
+          <button id="toggleLive2Btn" class="btn btn-sm"></button>
+        </div>
       </div>
+
       <div class="step-tabs">
-        <div class="step-tab active" data-admin-step="15">Vrai Top 15 (<span id="ac15">0</span>/15)</div>
+        <div class="step-tab active" data-admin-step="12">Vrai Top 12 (<span id="ac12">0</span>/12)</div>
         <div class="step-tab" data-admin-step="5">Vrai Top 5 (<span id="ac5">0</span>/5)</div>
-        <div class="step-tab" data-admin-step="1">Miss France (<span id="ac1">0</span>/1)</div>
+        <div class="step-tab" data-admin-step="ordre">👑 Podium (<span id="acOrd">0</span>/5)</div>
       </div>
-      <div id="adminGrid" class="miss-grid"></div>
+      <div id="adminContent"></div>
     </div>
 
   </div>
@@ -393,8 +445,9 @@
 
 <!-- BARRE NAVIGATION BAS -->
 <nav id="bottomNav" class="bottom-nav hidden">
-  <button class="nav-btn active" data-tab="tabProno"><span class="ico">👑</span>Ma grille</button>
+  <button class="nav-btn active" data-tab="tabProno"><span class="ico">👑</span>Grille</button>
   <button class="nav-btn" data-tab="tabNotes"><span class="ico">📝</span>Notes</button>
+  <button class="nav-btn" data-tab="tabLive" id="navLiveBtn"><span class="live-dot hidden" id="navLiveDot"></span><span class="ico">🔴</span>Live</button>
   <button class="nav-btn" data-tab="tabFriends"><span class="ico">👯‍♀️</span>Copines</button>
   <button class="nav-btn" data-tab="tabRank"><span class="ico">🏆</span>Podium</button>
   <button class="nav-btn hidden" id="navAdminBtn" data-tab="tabAdmin"><span class="ico">⚙️</span>Admin</button>
@@ -445,28 +498,63 @@
     { id: "tahiti", region: "Tahiti", photo: "photos/tahiti.jpg" }
   ];
 
+  // Vrai déroulé de la cérémonie (1 note rapide /10 par Miss et par étape)
   const TABLEAUX = [
-    { key: 't1', label: '1. Ouverture' },
-    { key: 't2', label: '2. Régional' },
-    { key: 't3', label: '3. Maillot' },
-    { key: 't4', label: '4. Soirée' },
-    { key: 't5', label: '5. Discours' },
-    { key: 'bilan', label: '📊 Bilan notes' }
+    { key: 't1', label: '1. Portraits', scope: 'all' },
+    { key: 't2', label: '2. Régional', scope: 'all' },
+    { key: 't3', label: '3. Maillot 1p', scope: 'all' },
+    { key: 't4', label: '4. Discours', scope: 'top12' },
+    { key: 't5', label: '5. Maillot 2p', scope: 'top12' },
+    { key: 't6', label: '6. Soirée', scope: 'top12' },
+    { key: 't7', label: '7. Questions', scope: 'top5' },
+    { key: 'bilan', label: '📊 Bilan', scope: 'bilan' }
   ];
 
+  const RANK_LABELS = ['👑 Miss France', '1re Dauphine', '2e Dauphine', '3e Dauphine', '4e Dauphine'];
+  const RANK_BADGES = ['👑 1re', '2e (1re D.)', '3e (2e D.)', '4e (3e D.)', '5e (4e D.)'];
+
   const isAdmin = new URLSearchParams(location.search).get('admin') === '1234' || localStorage.getItem('miss_admin') === '1';
-if (isAdmin) localStorage.setItem('miss_admin', '1');
+  if (isAdmin) localStorage.setItem('miss_admin', '1');
+
   let players = [];
-  let state = { votes_ouverts: true, votes_visibles: false, reel_top15: [], reel_top5: [], reel_gagnante: null };
+  let state = {
+    votes_ouverts: true,
+    votes_visibles: false,
+    reel_top15: [],
+    reel_top5: [],
+    reel_gagnante: null,
+    live1_ouvert: false,
+    live2_ouvert: false,
+    reel_ordre: [null, null, null, null, null]
+  };
   let me = null;
-  let currentStep = 15;
-  let adminStep = 15;
+  let currentStep = 12;
+  let adminStep = '12';
+  let adminActiveRank = 4; // Commence par la 4e Dauphine (ordre d'annonce TF1)
+  let currentLiveTab = 1;
   let currentTableau = 't1';
-  let noteOnlyTop15 = false;
+  let noteShowAll = false;
+  let noteMyTop12Only = false;
   let bilanGroupMode = false;
   let selectedFriendId = null;
   let tempSelfieB64 = null;
   let saveTimer = null;
+
+  function normalizeOrdre(arr) {
+    const res = [null, null, null, null, null];
+    if (Array.isArray(arr)) {
+      for (let i = 0; i < 5; i++) res[i] = arr[i] || null;
+    }
+    return res;
+  }
+
+  function getMiss(id) {
+    return missList.find(m => m.id === id);
+  }
+
+  function esc(str) {
+    return (str || '').replace(/'/g, "\\'");
+  }
 
   async function init() {
     await loadAll();
@@ -488,7 +576,15 @@ if (isAdmin) localStorage.setItem('miss_admin', '1');
     if (pData) players = pData;
 
     const { data: sData } = await sb.from('etat_soiree').select('*').eq('id', 1).single();
-    if (sData) state = sData;
+    if (sData) {
+      state = {
+        ...state,
+        ...sData,
+        reel_top15: sData.reel_top15 || [],
+        reel_top5: sData.reel_top5 || [],
+        reel_ordre: normalizeOrdre(sData.reel_ordre)
+      };
+    }
 
     if (me) {
       const fresh = players.find(p => p.id === me.id);
@@ -540,7 +636,9 @@ if (isAdmin) localStorage.setItem('miss_admin', '1');
     if (!/^\d{4}$/.test(pin)) return alert('Choisis un code PIN à 4 chiffres.');
 
     const { data, error } = await sb.from('joueuses').insert({
-      prenom, pin, selfie_b64: tempSelfieB64, top15: [], top5: [], favorite: null, notes: {}
+      prenom, pin, selfie_b64: tempSelfieB64,
+      top15: [], top5: [], favorite: null, notes: {},
+      live_top5: [], live_ordre: []
     }).select().single();
 
     if (error) return alert('Erreur : ' + error.message);
@@ -602,9 +700,13 @@ if (isAdmin) localStorage.setItem('miss_admin', '1');
     btn.addEventListener('click', () => {
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      ['tabProno', 'tabNotes', 'tabFriends', 'tabRank', 'tabAdmin'].forEach(id => {
+      ['tabProno', 'tabNotes', 'tabLive', 'tabFriends', 'tabRank', 'tabAdmin'].forEach(id => {
         document.getElementById(id).classList.toggle('hidden', id !== btn.dataset.tab);
       });
+      if (btn.dataset.tab === 'tabLive') {
+        if (state.live2_ouvert && !state.live1_ouvert) currentLiveTab = 2;
+        else if (state.live1_ouvert && !state.live2_ouvert) currentLiveTab = 1;
+      }
       renderAll();
     });
   });
@@ -619,21 +721,28 @@ if (isAdmin) localStorage.setItem('miss_admin', '1');
 
   document.querySelectorAll('[data-admin-step]').forEach(tab => {
     tab.addEventListener('click', () => {
-      adminStep = Number(tab.dataset.adminStep);
+      adminStep = tab.dataset.adminStep;
       document.querySelectorAll('[data-admin-step]').forEach(t => t.classList.toggle('active', t === tab));
       renderAdmin();
     });
   });
+
+  window.setLiveTab = (num) => {
+    currentLiveTab = num;
+    renderLive();
+  };
 
   // --- SAUVEGARDE ---
   function scheduleSave() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(async () => {
       await sb.from('joueuses').update({
-        top15: me.top15,
-        top5: me.top5,
-        favorite: me.favorite,
+        top15: me.top15 || [],
+        top5: me.top5 || [],
+        favorite: me.favorite || null,
         notes: me.notes || {},
+        live_top5: me.live_top5 || [],
+        live_ordre: me.live_ordre || [],
         updated_at: new Date().toISOString()
       }).eq('id', me.id);
       const b = document.getElementById('saveBadge');
@@ -642,21 +751,21 @@ if (isAdmin) localStorage.setItem('miss_admin', '1');
     }, 350);
   }
 
-  // --- PRONOSTICS & CASCADE ---
-  function toggleMiss(id) {
+  // --- PRONOSTICS DEPART (TOP 12 -> TOP 5 -> FAVORITE) ---
+  window.toggleMiss = (id) => {
     if (!state.votes_ouverts) return;
-    let t15 = [...(me.top15 || [])];
+    let t12 = [...(me.top15 || [])];
     let t5 = [...(me.top5 || [])];
     let fav = me.favorite || null;
 
-    if (currentStep === 15) {
-      if (t15.includes(id)) {
-        t15 = t15.filter(x => x !== id);
+    if (currentStep === 12) {
+      if (t12.includes(id)) {
+        t12 = t12.filter(x => x !== id);
         t5 = t5.filter(x => x !== id);
         if (fav === id) fav = null;
       } else {
-        if (t15.length >= 15) return alert('Ton Top 15 est déjà complet ! Décoche une Miss d’abord.');
-        t15.push(id);
+        if (t12.length >= 12) return alert('Ton Top 12 est déjà complet ! Décoche une Miss d’abord.');
+        t12.push(id);
       }
     } else if (currentStep === 5) {
       if (t5.includes(id)) {
@@ -670,14 +779,14 @@ if (isAdmin) localStorage.setItem('miss_admin', '1');
       fav = (fav === id) ? null : id;
     }
 
-    me.top15 = t15; me.top5 = t5; me.favorite = fav;
+    me.top15 = t12; me.top5 = t5; me.favorite = fav;
     renderProno();
     scheduleSave();
-  }
+  };
 
   function isEliminated(missId) {
     if (state.reel_top5?.length === 5 && !state.reel_top5.includes(missId)) return true;
-    if (state.reel_top15?.length === 15 && !state.reel_top15.includes(missId)) return true;
+    if (state.reel_top15?.length === 12 && !state.reel_top15.includes(missId)) return true;
     return false;
   }
 
@@ -691,25 +800,25 @@ if (isAdmin) localStorage.setItem('miss_admin', '1');
 
   function renderProno() {
     if (!me) return;
-    const t15 = me.top15 || [], t5 = me.top5 || [], fav = me.favorite;
-    document.getElementById('c15').textContent = t15.length;
+    const t12 = me.top15 || [], t5 = me.top5 || [], fav = me.favorite;
+    document.getElementById('c12').textContent = t12.length;
     document.getElementById('c5').textContent = t5.length;
     document.getElementById('c1').textContent = fav ? 1 : 0;
 
     const banner = document.getElementById('statusBanner');
     if (!state.votes_ouverts) {
       banner.className = 'banner lock';
-      banner.textContent = '🔒 Pronostics verrouillés pour la soirée. Bonne chance !';
-    } else if (t15.length === 15 && t5.length === 5 && fav) {
+      banner.textContent = '🔒 Pronostics de départ verrouillés. Rendez-vous dans l’onglet 🔴 Live pendant l’émission !';
+    } else if (t12.length === 12 && t5.length === 5 && fav) {
       banner.className = 'banner ok';
       banner.textContent = '✅ Ta grille est complète ! Tu peux encore la modifier avant le début.';
     } else {
       banner.className = 'banner';
-      banner.textContent = `⏳ Grille en cours : Top 15 (${t15.length}/15) · Top 5 (${t5.length}/5) · Favorite (${fav ? 1 : 0}/1)`;
+      banner.textContent = `⏳ Grille en cours : Top 12 (${t12.length}/12) · Top 5 (${t5.length}/5) · Favorite (${fav ? 1 : 0}/1)`;
     }
 
     let list = missList;
-    if (currentStep === 5) list = missList.filter(m => t15.includes(m.id));
+    if (currentStep === 5) list = missList.filter(m => t12.includes(m.id));
     if (currentStep === 1) list = missList.filter(m => t5.includes(m.id));
 
     if (list.length === 0) {
@@ -718,7 +827,7 @@ if (isAdmin) localStorage.setItem('miss_admin', '1');
     }
 
     document.getElementById('pronoGrid').innerHTML = list.map(m => {
-      const sel = (currentStep === 15 && t15.includes(m.id)) ||
+      const sel = (currentStep === 12 && t12.includes(m.id)) ||
                   (currentStep === 5 && t5.includes(m.id)) ||
                   (currentStep === 1 && fav === m.id);
       const elim = isEliminated(m.id);
@@ -727,7 +836,7 @@ if (isAdmin) localStorage.setItem('miss_admin', '1');
         <div class="miss-card ${sel ? 'selected' : ''} ${elim ? 'eliminated' : ''}" onclick="toggleMiss('${m.id}')">
           ${sel ? `<div class="miss-check">${currentStep === 1 ? '👑' : '✓'}</div>` : ''}
           ${avg ? `<div class="miss-note-pill">⭐ ${avg}</div>` : ''}
-          <button class="zoom-btn" onclick="event.stopPropagation(); openZoom('${m.photo}', '${m.region.replace(/'/g, "\\'")}')">🔍</button>
+          <button class="zoom-btn" onclick="event.stopPropagation(); openZoom('${m.photo}', '${esc(m.region)}')">🔍</button>
           <img src="${m.photo}" loading="lazy" alt="${m.region}">
           <div class="miss-label">${m.region}</div>
         </div>
@@ -735,13 +844,7 @@ if (isAdmin) localStorage.setItem('miss_admin', '1');
     }).join('');
   }
 
-  // --- NOTES PAR TABLEAU ---
-  document.getElementById('toggleNoteFilterBtn').addEventListener('click', () => {
-    noteOnlyTop15 = !noteOnlyTop15;
-    document.getElementById('toggleNoteFilterBtn').textContent = noteOnlyTop15 ? 'Mon Top 15' : 'Toutes (31)';
-    renderNotes();
-  });
-
+  // --- NOTES PAR TABLEAU (7 ÉTAPES RÉELLES) ---
   window.setMissNote = (missId, score) => {
     if (!me.notes) me.notes = {};
     if (!me.notes[missId]) me.notes[missId] = {};
@@ -757,7 +860,7 @@ if (isAdmin) localStorage.setItem('miss_admin', '1');
   function renderNotes() {
     if (!me) return;
     document.getElementById('tableauBar').innerHTML = TABLEAUX.map(t => `
-      <div class="tab-pill ${currentTableau === t.key ? 'active' : ''}" onclick="currentTableau='${t.key}'; renderNotes();">
+      <div class="tab-pill ${currentTableau === t.key ? 'active' : ''}" onclick="currentTableau='${t.key}'; noteShowAll=false; renderNotes();">
         ${t.label}
       </div>
     `).join('');
@@ -768,7 +871,7 @@ if (isAdmin) localStorage.setItem('miss_admin', '1');
 
     if (currentTableau === 'bilan') {
       desc.textContent = bilanGroupMode ? 'Moyenne générale du groupe (copines)' : 'Tes moyennes personnelles';
-      filterBtn.textContent = bilanGroupMode ? 'Voir mes notes' : 'Voir moyenne groupe';
+      filterBtn.textContent = bilanGroupMode ? 'Voir mes notes' : 'Moyenne groupe';
       filterBtn.onclick = () => { bilanGroupMode = !bilanGroupMode; renderNotes(); };
 
       const ranked = missList.map(m => {
@@ -790,11 +893,11 @@ if (isAdmin) localStorage.setItem('miss_admin', '1');
       content.innerHTML = ranked.map((m, idx) => `
         <div class="rank-row">
           <div class="rank-pos">${m.avg >= 0 ? (idx + 1) : '-'}</div>
-          <img src="${m.photo}" style="border-radius:10px; height:52px;" onclick="openZoom('${m.photo}', '${m.region.replace(/'/g, "\\'")}')">
+          <img src="${m.photo}" style="border-radius:10px; height:52px;" onclick="openZoom('${m.photo}', '${esc(m.region)}')">
           <div class="rank-info">
             <div style="font-weight:700;">${m.region}</div>
             <div style="font-size:0.75rem; color:var(--muted);">
-              ${m.avg >= 0 ? (bilanGroupMode ? `${m.count} jurée(s)` : `${m.count} tableau(x) noté(s)`) : 'Pas encore notée'}
+              ${m.avg >= 0 ? (bilanGroupMode ? `${m.count} jurée(s)` : `${m.count} étape(s) notée(s)`) : 'Pas encore notée'}
             </div>
           </div>
           <div class="rank-pts" style="color:var(--gold);">${m.avgText ? m.avgText + '/10' : '—'}</div>
@@ -803,15 +906,30 @@ if (isAdmin) localStorage.setItem('miss_admin', '1');
       return;
     }
 
-    // Mode notation d'un tableau précis
     const tabObj = TABLEAUX.find(t => t.key === currentTableau);
-    desc.textContent = `Tableau : ${tabObj.label} (sur 10)`;
-    filterBtn.textContent = noteOnlyTop15 ? 'Mon Top 15' : 'Toutes (31)';
-    filterBtn.onclick = () => { noteOnlyTop15 = !noteOnlyTop15; renderNotes(); };
-
     let list = missList;
-    if (noteOnlyTop15 && (me.top15 || []).length > 0) {
-      list = missList.filter(m => me.top15.includes(m.id));
+
+    if (tabObj.scope === 'top5' && state.reel_top5.length > 0 && !noteShowAll) {
+      list = missList.filter(m => state.reel_top5.includes(m.id));
+      desc.textContent = `${tabObj.label} — Top 5 finalistes`;
+      filterBtn.textContent = 'Voir les 31';
+      filterBtn.onclick = () => { noteShowAll = true; renderNotes(); };
+    } else if (tabObj.scope === 'top12' && state.reel_top15.length > 0 && !noteShowAll) {
+      list = missList.filter(m => state.reel_top15.includes(m.id));
+      desc.textContent = `${tabObj.label} — 12 qualifiées`;
+      filterBtn.textContent = 'Voir les 31';
+      filterBtn.onclick = () => { noteShowAll = true; renderNotes(); };
+    } else if ((tabObj.scope === 'top12' && state.reel_top15.length > 0) || (tabObj.scope === 'top5' && state.reel_top5.length > 0)) {
+      desc.textContent = `${tabObj.label} — Toutes (31)`;
+      filterBtn.textContent = tabObj.scope === 'top5' ? 'Filtrer Top 5' : 'Filtrer Top 12';
+      filterBtn.onclick = () => { noteShowAll = false; renderNotes(); };
+    } else {
+      desc.textContent = `${tabObj.label} (1 note / 10)`;
+      if (noteMyTop12Only && (me.top15 || []).length > 0) {
+        list = missList.filter(m => me.top15.includes(m.id));
+      }
+      filterBtn.textContent = noteMyTop12Only ? 'Mon Top 12' : 'Toutes (31)';
+      filterBtn.onclick = () => { noteMyTop12Only = !noteMyTop12Only; renderNotes(); };
     }
 
     content.innerHTML = list.map(m => {
@@ -820,10 +938,10 @@ if (isAdmin) localStorage.setItem('miss_admin', '1');
       return `
         <div class="note-card">
           <div class="note-card-top">
-            <img src="${m.photo}" loading="lazy" onclick="openZoom('${m.photo}', '${m.region.replace(/'/g, "\\'")}')">
+            <img src="${m.photo}" loading="lazy" onclick="openZoom('${m.photo}', '${esc(m.region)}')">
             <div class="note-card-info">
               <div class="note-card-name">${m.region}</div>
-              <div class="note-card-avg">${avg ? `⭐ Moyenne : ${avg}/10` : 'Aucune note enregistrée'}</div>
+              <div class="note-card-avg">${avg ? `⭐ Moyenne : ${avg}/10` : 'Aucune note'}</div>
             </div>
             ${curNote ? `<div style="font-weight:800; color:var(--gold); font-size:1.1rem;">${curNote}/10</div>` : ''}
           </div>
@@ -837,6 +955,202 @@ if (isAdmin) localStorage.setItem('miss_admin', '1');
     }).join('');
   }
 
+  // --- ONGLET LIVE (MANCHE 1 TOP 5/12 & MANCHE 2 PODIUM FINAL) ---
+  window.toggleLive1 = (missId) => {
+    if (!state.live1_ouvert) return;
+    let arr = [...(me.live_top5 || [])];
+    if (arr.includes(missId)) {
+      arr = arr.filter(x => x !== missId);
+    } else {
+      if (arr.length >= 5) return alert('Tu as déjà choisi tes 5 finalistes ! Décoche une Miss pour changer.');
+      arr.push(missId);
+    }
+    me.live_top5 = arr;
+    renderLive();
+    scheduleSave();
+  };
+
+  window.toggleLive2 = (missId) => {
+    if (!state.live2_ouvert) return;
+    let arr = [...(me.live_ordre || [])];
+    if (arr.includes(missId)) {
+      arr = arr.filter(x => x !== missId);
+    } else {
+      if (arr.length >= 5) return;
+      arr.push(missId);
+    }
+    me.live_ordre = arr;
+    renderLive();
+    scheduleSave();
+  };
+
+  window.clearLive2 = () => {
+    if (!state.live2_ouvert) return;
+    me.live_ordre = [];
+    renderLive();
+    scheduleSave();
+  };
+
+  function renderLive() {
+    if (!me) return;
+    const liveActive = state.live1_ouvert || state.live2_ouvert;
+    document.getElementById('navLiveDot').classList.toggle('hidden', !liveActive);
+
+    const myL1 = me.live_top5 || [];
+    const myL2 = me.live_ordre || [];
+    document.getElementById('lc1').textContent = myL1.length;
+    document.getElementById('lc2').textContent = myL2.length;
+
+    document.getElementById('liveTab1').classList.toggle('active', currentLiveTab === 1);
+    document.getElementById('liveTab2').classList.toggle('active', currentLiveTab === 2);
+
+    const container = document.getElementById('liveContent');
+
+    // MANCHE 1 : TOP 5 PARMI LES 12 QUALIFIÉES
+    if (currentLiveTab === 1) {
+      const real12 = state.reel_top15 || [];
+      if (real12.length === 0) {
+        container.innerHTML = `<div class="banner">⏳ Dès que TF1 annonce les 12 demi-finalistes, le vote Live s'ouvrira ici pour élire ton Top 5 à chaud (+2 pts par bonne finaliste) !</div>`;
+        return;
+      }
+
+      const list12 = missList.filter(m => real12.includes(m.id));
+      let html = '';
+
+      if (state.live1_ouvert) {
+        html += `<div class="banner live">🔴 <b>VOTE LIVE OUVERT !</b> Choisis tes 5 favorites parmi les 12 qualifiées (${myL1.length}/5).</div>`;
+      } else {
+        html += `<div class="banner lock">🔒 Vote Live Top 5 fermé${myL1.length === 5 ? ' — Ton vote est bien enregistré !' : '.'}</div>`;
+      }
+
+      html += `<div class="miss-grid">` + list12.map(m => {
+        const sel = myL1.includes(m.id);
+        const elim = state.reel_top5.length === 5 && !state.reel_top5.includes(m.id);
+        return `
+          <div class="miss-card ${sel ? 'selected' : ''} ${elim ? 'eliminated' : ''}" onclick="toggleLive1('${m.id}')">
+            ${sel ? `<div class="miss-check">✓</div>` : ''}
+            <button class="zoom-btn" onclick="event.stopPropagation(); openZoom('${m.photo}', '${esc(m.region)}')">🔍</button>
+            <img src="${m.photo}" loading="lazy">
+            <div class="miss-label">${m.region}</div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+
+      // Choix du salon (visible dès que le vote est verrouillé ou pour Admin)
+      if (!state.live1_ouvert || isAdmin) {
+        const counts = list12.map(m => {
+          const voters = players.filter(p => (p.live_top5 || []).includes(m.id));
+          return { ...m, voters };
+        }).filter(x => x.voters.length > 0).sort((a, b) => b.voters.length - a.voters.length);
+
+        if (counts.length > 0) {
+          html += `<div class="card-box" style="margin-top:16px;"><h3 class="section-title">🛋️ Le Top 5 du salon</h3>`;
+          html += counts.map((m, idx) => `
+            <div class="rank-row" style="padding:9px 10px;">
+              <div class="rank-pos" style="font-size:0.95rem;">${idx + 1}</div>
+              <img src="${m.photo}" style="border-radius:8px; width:40px; height:50px;">
+              <div class="rank-info">
+                <div style="font-weight:700; font-size:0.9rem;">${m.region}</div>
+                <div class="mini-avatars-row">
+                  ${m.voters.map(v => `<img src="${v.selfie_b64}" title="${v.prenom}">`).join('')}
+                </div>
+              </div>
+              <div class="rank-pts" style="color:var(--gold); font-size:0.95rem;">${m.voters.length} vote${m.voters.length > 1 ? 's' : ''}</div>
+            </div>
+          `).join('');
+          html += `</div>`;
+        }
+      }
+
+      container.innerHTML = html;
+      return;
+    }
+
+    // MANCHE 2 : ORDRE EXACT DU TOP 5 (MISS FRANCE + 4 DAUPHINES)
+    const real5 = state.reel_top5 || [];
+    if (real5.length === 0) {
+      container.innerHTML = `<div class="banner">⏳ Dès que les 5 finalistes sont annoncées, classe-les ici dans l'ordre exact (de Miss France à la 4e Dauphine) !</div>`;
+      return;
+    }
+
+    const list5 = missList.filter(m => real5.includes(m.id));
+    let html = '';
+
+    if (state.live2_ouvert) {
+      const nextLabel = myL2.length < 5 ? RANK_LABELS[myL2.length] : 'Podium complet ✅';
+      html += `<div class="banner live">🔴 <b>VOTE PODIUM OUVERT !</b> Tape sur les Miss dans l'ordre.<br>Prochain clic : <b>${nextLabel}</b></div>`;
+    } else {
+      html += `<div class="banner lock">🔒 Vote Podium final fermé${myL2.length === 5 ? ' — Ton podium est enregistré !' : '.'}</div>`;
+    }
+
+    html += `<div class="miss-grid">` + list5.map(m => {
+      const idx = myL2.indexOf(m.id);
+      const sel = idx !== -1;
+      return `
+        <div class="miss-card ${sel ? 'selected' : ''}" onclick="toggleLive2('${m.id}')">
+          ${sel ? `<div class="miss-check">${RANK_BADGES[idx]}</div>` : ''}
+          <button class="zoom-btn" onclick="event.stopPropagation(); openZoom('${m.photo}', '${esc(m.region)}')">🔍</button>
+          <img src="${m.photo}" loading="lazy">
+          <div class="miss-label">${m.region}</div>
+        </div>
+      `;
+    }).join('') + `</div>`;
+
+    if (state.live2_ouvert && myL2.length > 0) {
+      html += `<button class="btn btn-outline btn-sm" style="margin-top:10px;" onclick="clearLive2()">↺ Effacer mon classement</button>`;
+    }
+
+    // Récapitulatif de mon podium
+    if (myL2.length > 0) {
+      const rOrd = normalizeOrdre(state.reel_ordre);
+      html += `<div class="card-box" style="margin-top:14px;"><h3 class="section-title">✨ Mon podium final</h3>`;
+      for (let i = 0; i < 5; i++) {
+        const m = getMiss(myL2[i]);
+        const isExact = rOrd[i] && myL2[i] === rOrd[i];
+        html += `
+          <div class="podium-slot" style="cursor:default; ${isExact ? 'border-color:var(--ok); background:rgba(52,211,153,0.12);' : ''}">
+            <div class="podium-rank-tag">${RANK_LABELS[i]}</div>
+            ${m ? `<img src="${m.photo}"><div style="flex:1; font-weight:700; font-size:0.9rem;">${m.region}</div>` : `<div style="flex:1; color:var(--muted); font-size:0.82rem;">—</div>`}
+            ${isExact ? `<span style="color:var(--ok); font-weight:800; font-size:0.85rem;">✅ Exact !</span>` : ''}
+          </div>
+        `;
+      }
+      html += `</div>`;
+    }
+
+    // Podium collectif du salon (une fois verrouillé ou pour Admin)
+    if (!state.live2_ouvert || isAdmin) {
+      const votersL2 = players.filter(p => (p.live_ordre || []).length === 5);
+      if (votersL2.length > 0) {
+        const scores = list5.map(m => {
+          let borda = 0;
+          const fans1 = [];
+          votersL2.forEach(p => {
+            const idx = p.live_ordre.indexOf(m.id);
+            if (idx !== -1) borda += (5 - idx);
+            if (idx === 0) fans1.push(p);
+          });
+          return { ...m, borda, fans1 };
+        }).sort((a, b) => b.borda - a.borda);
+
+        html += `<div class="card-box" style="margin-top:14px;"><h3 class="section-title">🛋️ Le Podium élu par le salon</h3>`;
+        html += scores.map((m, idx) => `
+          <div class="rank-row" style="padding:9px 10px;">
+            <div class="podium-rank-tag" style="min-width:86px; font-size:0.74rem;">${RANK_LABELS[idx]}</div>
+            <img src="${m.photo}" style="border-radius:8px; width:38px; height:48px;">
+            <div class="rank-info">
+              <div style="font-weight:700; font-size:0.88rem;">${m.region}</div>
+              ${m.fans1.length > 0 ? `<div class="mini-avatars-row"><span style="font-size:0.68rem; color:var(--muted); margin-right:3px;">👑 :</span>${m.fans1.map(v => `<img src="${v.selfie_b64}" title="${v.prenom}">`).join('')}</div>` : ''}
+            </div>
+          </div>
+        `).join('');
+        html += `</div>`;
+      }
+    }
+
+    container.innerHTML = html;
+  }
+
   // --- VUE COPINES ---
   function renderFriends() {
     const locked = !state.votes_visibles && !isAdmin;
@@ -847,7 +1161,7 @@ if (isAdmin) localStorage.setItem('miss_admin', '1');
     if (!selectedFriendId && players.length > 0) selectedFriendId = players[0].id;
 
     document.getElementById('friendsAvatars').innerHTML = players.map(p => {
-      const complete = (p.top15?.length === 15 && p.top5?.length === 5 && p.favorite);
+      const complete = (p.top15?.length === 12 && p.top5?.length === 5 && p.favorite);
       return `
         <div class="avatar-chip ${p.id === selectedFriendId ? 'active' : ''}" onclick="selectedFriendId='${p.id}'; renderFriends();">
           <img src="${p.selfie_b64}" alt="">
@@ -859,74 +1173,250 @@ if (isAdmin) localStorage.setItem('miss_admin', '1');
     const f = players.find(p => p.id === selectedFriendId);
     if (!f) return;
 
-    const favMiss = missList.find(m => m.id === f.favorite);
+    const favMiss = getMiss(f.favorite);
     const top5Miss = missList.filter(m => (f.top5 || []).includes(m.id));
-    const top15Miss = missList.filter(m => (f.top15 || []).includes(m.id) && !(f.top5 || []).includes(m.id));
+    const top12Miss = missList.filter(m => (f.top15 || []).includes(m.id) && !(f.top5 || []).includes(m.id));
+
+    let liveHtml = '';
+    if ((!state.live2_ouvert || isAdmin) && (f.live_ordre || []).length > 0) {
+      liveHtml += `<h3 class="section-title" style="margin-top:16px;">🔴 Son Podium Live Final</h3>`;
+      liveHtml += f.live_ordre.map((id, idx) => {
+        const m = getMiss(id);
+        return m ? `<div class="podium-slot" style="cursor:default;"><div class="podium-rank-tag">${RANK_LABELS[idx]}</div><img src="${m.photo}"><div style="font-weight:700; font-size:0.88rem;">${m.region}</div></div>` : '';
+      }).join('');
+    }
+    if ((!state.live1_ouvert || isAdmin) && (f.live_top5 || []).length > 0) {
+      const l1Miss = missList.filter(m => f.live_top5.includes(m.id));
+      liveHtml += `<h3 class="section-title" style="margin-top:16px;">🔴 Son Top 5 Live</h3><div class="miss-grid">${l1Miss.map(m => `<div class="miss-card ${isEliminated(m.id)?'eliminated':''}"><img src="${m.photo}"><div class="miss-label">${m.region}</div></div>`).join('')}</div>`;
+    }
 
     document.getElementById('friendDetail').innerHTML = `
       <div class="card-box">
         <h3 class="section-title">👑 Favorite de ${f.prenom}</h3>
         ${favMiss ? `<div class="miss-grid"><div class="miss-card selected ${isEliminated(favMiss.id)?'eliminated':''}"><img src="${favMiss.photo}"><div class="miss-label">${favMiss.region}</div></div></div>` : '<p style="color:var(--muted)">Non choisie</p>'}
-        <h3 class="section-title" style="margin-top:16px;">⭐ Son Top 5</h3>
+        <h3 class="section-title" style="margin-top:16px;">⭐ Son Top 5 (départ)</h3>
         <div class="miss-grid">${top5Miss.map(m => `<div class="miss-card ${isEliminated(m.id)?'eliminated':''}"><img src="${m.photo}"><div class="miss-label">${m.region}</div></div>`).join('')}</div>
-        <h3 style="color:var(--muted); margin:16px 0 10px; font-size:0.88rem;">Reste de son Top 15</h3>
-        <div class="miss-grid">${top15Miss.map(m => `<div class="miss-card ${isEliminated(m.id)?'eliminated':''}"><img src="${m.photo}"><div class="miss-label">${m.region}</div></div>`).join('')}</div>
+        <h3 style="color:var(--muted); margin:16px 0 10px; font-size:0.88rem;">Reste de son Top 12</h3>
+        <div class="miss-grid">${top12Miss.map(m => `<div class="miss-card ${isEliminated(m.id)?'eliminated':''}"><img src="${m.photo}"><div class="miss-label">${m.region}</div></div>`).join('')}</div>
+        ${liveHtml}
       </div>
     `;
   }
 
-  // --- CLASSEMENT ---
-  function calcScore(p) {
-    let pts = 0;
-    const r15 = state.reel_top15 || [];
+  // --- CLASSEMENT & BARÈME ---
+  function calcScoreDetails(p) {
+    let prono = 0;
+    let live = 0;
+    const r12 = state.reel_top15 || [];
     const r5 = state.reel_top5 || [];
-    (p.top15 || []).forEach(id => { if (r15.includes(id)) pts += 1; });
-    (p.top5 || []).forEach(id => { if (r5.includes(id)) pts += 3; });
-    if (state.reel_gagnante && p.favorite === state.reel_gagnante) pts += 6;
-    return pts;
+    const rOrd = normalizeOrdre(state.reel_ordre);
+    const rGagnante = rOrd[0] || state.reel_gagnante || null;
+
+    // Pronostics avant-soirée
+    (p.top15 || []).forEach(id => { if (r12.includes(id)) prono += 1; });
+    (p.top5 || []).forEach(id => { if (r5.includes(id)) prono += 3; });
+    if (rGagnante && p.favorite === rGagnante) prono += 6;
+
+    // Live 1 : Top 5 parmi les 12 (+2 pts / Miss)
+    (p.live_top5 || []).forEach(id => { if (r5.includes(id)) live += 2; });
+
+    // Live 2 : Ordre exact des 5 finalistes
+    const ptsByRank = [6, 4, 3, 2, 2];
+    const pOrd = p.live_ordre || [];
+    let exactCount = 0;
+    for (let i = 0; i < 5; i++) {
+      if (rOrd[i] && pOrd[i] === rOrd[i]) {
+        live += ptsByRank[i];
+        exactCount++;
+      }
+    }
+    if (exactCount === 5) live += 5; // Bonus Quinté parfait
+
+    return { prono, live, total: prono + live };
   }
 
   function renderRank() {
-    const sorted = [...players].map(p => ({ ...p, pts: calcScore(p) })).sort((a, b) => b.pts - a.pts);
-    document.getElementById('rankList').innerHTML = sorted.map((p, i) => `
+    const sorted = [...players].map(p => ({ ...p, score: calcScoreDetails(p) }))
+      .sort((a, b) => b.score.total - a.score.total);
+
+    const rOrd = normalizeOrdre(state.reel_ordre);
+    const hasOfficialPodium = rOrd.some(x => x !== null);
+    let podiumBanner = '';
+    if (hasOfficialPodium) {
+      podiumBanner = `<div class="card-box"><h3 class="section-title">🏆 Palmarès officiel Miss France 2027</h3>` +
+        [0,1,2,3,4].map(i => {
+          const m = getMiss(rOrd[i]);
+          if (!m) return '';
+          return `<div class="podium-slot" style="cursor:default;"><div class="podium-rank-tag">${RANK_LABELS[i]}</div><img src="${m.photo}"><div style="font-weight:700; font-size:0.9rem;">${m.region}</div></div>`;
+        }).join('') + `</div>`;
+    }
+
+    document.getElementById('rankList').innerHTML = podiumBanner + sorted.map((p, i) => `
       <div class="rank-row">
         <div class="rank-pos">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1)}</div>
         <img src="${p.selfie_b64}" alt="">
         <div class="rank-info">
           <div style="font-weight:700;">${p.prenom}</div>
-          <div style="font-size:0.75rem; color:var(--muted);">
-            ${p.favorite ? '👑 ' + (missList.find(m => m.id === p.favorite)?.region || '') : 'Grille incomplète'}
+          <div style="font-size:0.74rem; color:var(--muted);">
+            Prono : <b>${p.score.prono}</b> · 🔴 Live : <b>+${p.score.live}</b>
+          </div>
+          <div style="font-size:0.72rem; color:var(--gold);">
+            ${p.favorite ? '👑 ' + (getMiss(p.favorite)?.region || '') : 'Grille incomplète'}
           </div>
         </div>
-        <div class="rank-pts">${p.pts} pts</div>
+        <div class="rank-pts">${p.score.total} pts</div>
       </div>
     `).join('');
   }
 
   // --- ADMIN ---
+  async function updateState(patch) {
+    state = { ...state, ...patch };
+    renderAll();
+    await sb.from('etat_soiree').update(patch).eq('id', 1);
+  }
+
+  document.getElementById('toggleOpenBtn').addEventListener('click', () => updateState({ votes_ouverts: !state.votes_ouverts }));
+  document.getElementById('toggleVisBtn').addEventListener('click', () => updateState({ votes_visibles: !state.votes_visibles }));
+  document.getElementById('toggleLive1Btn').addEventListener('click', () => updateState({ live1_ouvert: !state.live1_ouvert }));
+  document.getElementById('toggleLive2Btn').addEventListener('click', () => updateState({ live2_ouvert: !state.live2_ouvert }));
+
+  window.toggleAdminMiss = async (id) => {
+    let r12 = [...(state.reel_top15 || [])];
+    let r5 = [...(state.reel_top5 || [])];
+    let rOrd = normalizeOrdre(state.reel_ordre);
+
+    if (adminStep === '12') {
+      if (r12.includes(id)) {
+        r12 = r12.filter(x => x !== id);
+        r5 = r5.filter(x => r12.includes(x));
+        rOrd = rOrd.map(x => r5.includes(x) ? x : null);
+      } else {
+        if (r12.length >= 12) return alert('Déjà 12 Miss sélectionnées !');
+        r12.push(id);
+      }
+    } else if (adminStep === '5') {
+      if (r5.includes(id)) {
+        r5 = r5.filter(x => x !== id);
+        rOrd = rOrd.map(x => r5.includes(x) ? x : null);
+      } else {
+        if (r5.length >= 5) return alert('Déjà 5 finalistes sélectionnées !');
+        r5.push(id);
+      }
+    }
+
+    await updateState({
+      reel_top15: r12,
+      reel_top5: r5,
+      reel_ordre: rOrd,
+      reel_gagnante: rOrd[0] || null
+    });
+  };
+
+  window.selectAdminRankSlot = (idx) => {
+    adminActiveRank = idx;
+    renderAdmin();
+  };
+
+  window.clearAdminRankSlot = async (idx, ev) => {
+    ev.stopPropagation();
+    const rOrd = normalizeOrdre(state.reel_ordre);
+    rOrd[idx] = null;
+    adminActiveRank = idx;
+    await updateState({ reel_ordre: rOrd, reel_gagnante: rOrd[0] || null });
+  };
+
+  window.assignAdminRank = async (missId) => {
+    const rOrd = normalizeOrdre(state.reel_ordre);
+    // Retire la Miss si déjà placée à un autre rang
+    for (let i = 0; i < 5; i++) {
+      if (rOrd[i] === missId) rOrd[i] = null;
+    }
+    rOrd[adminActiveRank] = missId;
+
+    // Passe automatiquement au rang suivant dans l'ordre d'annonce TF1 (4e -> 3e -> 2e -> 1re -> Miss France)
+    const nextEmpty = [4, 3, 2, 1, 0].find(i => !rOrd[i]);
+    if (nextEmpty !== undefined) adminActiveRank = nextEmpty;
+
+    await updateState({ reel_ordre: rOrd, reel_gagnante: rOrd[0] || null });
+  };
+
   function renderAdmin() {
     if (!isAdmin) return;
-    const bOpen = document.getElementById('toggleOpenBtn');
-    bOpen.textContent = state.votes_ouverts ? 'OUVERTS' : 'VERROUILLÉS';
-    bOpen.style.background = state.votes_ouverts ? 'var(--ok)' : 'var(--danger)';
 
-    const bVis = document.getElementById('toggleVisBtn');
-    bVis.textContent = state.votes_visibles ? 'VISIBLES' : 'MASQUÉES';
-    bVis.style.background = state.votes_visibles ? 'var(--ok)' : 'var(--muted)';
+    const setSwitch = (id, on, txtOn, txtOff, colorOff) => {
+      const b = document.getElementById(id);
+      b.textContent = on ? txtOn : txtOff;
+      b.style.background = on ? 'var(--ok)' : colorOff;
+    };
+    setSwitch('toggleOpenBtn', state.votes_ouverts, 'OUVERTS', 'VERROUILLÉS', 'var(--danger)');
+    setSwitch('toggleVisBtn', state.votes_visibles, 'VISIBLES', 'MASQUÉES', 'var(--muted)');
+    setSwitch('toggleLive1Btn', state.live1_ouvert, 'OUVERT 🔴', 'FERMÉ', 'var(--muted)');
+    setSwitch('toggleLive2Btn', state.live2_ouvert, 'OUVERT 🔴', 'FERMÉ', 'var(--muted)');
 
-    const r15 = state.reel_top15 || [], r5 = state.reel_top5 || [], rg = state.reel_gagnante;
-    document.getElementById('ac15').textContent = r15.length;
+    const r12 = state.reel_top15 || [];
+    const r5 = state.reel_top5 || [];
+    const rOrd = normalizeOrdre(state.reel_ordre);
+    const ordCount = rOrd.filter(x => x !== null).length;
+
+    document.getElementById('ac12').textContent = r12.length;
     document.getElementById('ac5').textContent = r5.length;
-    document.getElementById('ac1').textContent = rg ? 1 : 0;
+    document.getElementById('acOrd').textContent = ordCount;
+
+    const adminContent = document.getElementById('adminContent');
+
+    if (adminStep === 'ordre') {
+      if (r5.length === 0) {
+        adminContent.innerHTML = `<div class="banner">Coche d'abord les 5 finalistes dans <b>Vrai Top 5</b> avant de saisir le podium final.</div>`;
+        return;
+      }
+
+      const list5 = missList.filter(m => r5.includes(m.id));
+      let html = `<div class="banner">Annonce en direct : sélectionne un rang (de la 4e Dauphine jusqu'à Miss France) puis tape sur la candidate appelée à la télé.</div>`;
+
+      // Ordre d'annonce TF1 : 4e Dauphine -> 3e -> 2e -> 1re -> Miss France
+      html += `<div class="card-box">`;
+      [4, 3, 2, 1, 0].forEach(idx => {
+        const m = getMiss(rOrd[idx]);
+        const isActive = adminActiveRank === idx;
+        html += `
+          <div class="podium-slot ${isActive ? 'active-slot' : ''}" onclick="selectAdminRankSlot(${idx})">
+            <div class="podium-rank-tag">${RANK_LABELS[idx]}</div>
+            ${m
+              ? `<img src="${m.photo}"><div style="flex:1; font-weight:700;">${m.region}</div><button class="btn btn-outline btn-sm" style="padding:4px 8px;" onclick="clearAdminRankSlot(${idx}, event)">✕</button>`
+              : `<div style="flex:1; color:${isActive ? 'var(--gold)' : 'var(--muted)'}; font-size:0.82rem;">${isActive ? '👇 Choisis la Miss ci-dessous' : 'En attente...'}</div>`
+            }
+          </div>
+        `;
+      });
+      html += `</div>`;
+
+      html += `<div class="miss-grid">` + list5.map(m => {
+        const placedIdx = rOrd.indexOf(m.id);
+        return `
+          <div class="miss-card ${placedIdx !== -1 ? 'selected' : ''}" onclick="assignAdminRank('${m.id}')">
+            ${placedIdx !== -1 ? `<div class="miss-check">${RANK_BADGES[placedIdx]}</div>` : ''}
+            <img src="${m.photo}" loading="lazy">
+            <div class="miss-label">${m.region}</div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+
+      adminContent.innerHTML = html;
+      return;
+    }
 
     let list = missList;
-    if (adminStep === 5) list = missList.filter(m => r15.includes(m.id));
-    if (adminStep === 1) list = missList.filter(m => r5.includes(m.id));
+    if (adminStep === '5') list = missList.filter(m => r12.includes(m.id));
 
-    document.getElementById('adminGrid').innerHTML = list.map(m => {
-      const sel = (adminStep === 15 && r15.includes(m.id)) ||
-                  (adminStep === 5 && r5.includes(m.id)) ||
-                  (adminStep === 1 && rg === m.id);
+    if (list.length === 0) {
+      adminContent.innerHTML = `<div class="banner">Coche d'abord les 12 qualifiées dans <b>Vrai Top 12</b>.</div>`;
+      return;
+    }
+
+    adminContent.innerHTML = `<div class="miss-grid">` + list.map(m => {
+      const sel = (adminStep === '12' && r12.includes(m.id)) ||
+                  (adminStep === '5' && r5.includes(m.id));
       return `
         <div class="miss-card ${sel ? 'selected' : ''}" onclick="toggleAdminMiss('${m.id}')">
           ${sel ? `<div class="miss-check">✓</div>` : ''}
@@ -934,34 +1424,8 @@ if (isAdmin) localStorage.setItem('miss_admin', '1');
           <div class="miss-label">${m.region}</div>
         </div>
       `;
-    }).join('');
+    }).join('') + `</div>`;
   }
-
-  document.getElementById('toggleOpenBtn').addEventListener('click', async () => {
-    await sb.from('etat_soiree').update({ votes_ouverts: !state.votes_ouverts }).eq('id', 1);
-  });
-
-  document.getElementById('toggleVisBtn').addEventListener('click', async () => {
-    await sb.from('etat_soiree').update({ votes_visibles: !state.votes_visibles }).eq('id', 1);
-  });
-
-  window.toggleAdminMiss = async (id) => {
-    let r15 = [...(state.reel_top15 || [])];
-    let r5 = [...(state.reel_top5 || [])];
-    let rg = state.reel_gagnante || null;
-
-    if (adminStep === 15) {
-      r15 = r15.includes(id) ? r15.filter(x => x !== id) : [...r15, id];
-      r5 = r5.filter(x => r15.includes(x));
-      if (!r15.includes(rg)) rg = null;
-    } else if (adminStep === 5) {
-      r5 = r5.includes(id) ? r5.filter(x => x !== id) : [...r5, id];
-      if (!r5.includes(rg)) rg = null;
-    } else {
-      rg = (rg === id) ? null : id;
-    }
-    await sb.from('etat_soiree').update({ reel_top15: r15, reel_top5: r5, reel_gagnante: rg }).eq('id', 1);
-  };
 
   window.openZoom = (src, title) => {
     document.getElementById('zoomImg').src = src;
@@ -972,6 +1436,7 @@ if (isAdmin) localStorage.setItem('miss_admin', '1');
   function renderAll() {
     renderProno();
     renderNotes();
+    renderLive();
     renderFriends();
     renderRank();
     renderAdmin();
