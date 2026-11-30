@@ -454,7 +454,8 @@
     { key: 'bilan', label: '📊 Bilan notes' }
   ];
 
-  const isAdmin = new URLSearchParams(location.search).get('admin') === '1234';
+  const isAdmin = new URLSearchParams(location.search).get('admin') === '1234' || localStorage.getItem('miss_admin') === '1';
+if (isAdmin) localStorage.setItem('miss_admin', '1');
   let players = [];
   let state = { votes_ouverts: true, votes_visibles: false, reel_top15: [], reel_top5: [], reel_gagnante: null };
   let me = null;
