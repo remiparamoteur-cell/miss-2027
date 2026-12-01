@@ -1607,7 +1607,7 @@ function normTxt(s) {
     renderRank();
     renderAdmin();
   }
-// --- ANIMATION D'OUVERTURE EN FEUX D'ARTIFICE ---
+// --- ANIMATION D'OUVERTURE EN FEUX D'ARTIFICE (VERSION FLUIDE MOBILE) ---
   (function runSplashFireworks() {
     const overlay = document.getElementById('splashOverlay');
     const bg = document.getElementById('splashBg');
@@ -1617,12 +1617,11 @@ function normTxt(s) {
     if (!overlay || !canvas) return;
 
     const ctx = canvas.getContext('2d');
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const W = window.innerWidth;
     const H = window.innerHeight;
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    ctx.scale(dpr, dpr);
+    canvas.width = W;
+    canvas.height = H;
+    ctx.lineCap = 'round';
 
     const colors = ['#fff7d6', '#f0cf65', '#e5b23a', '#ffffff', '#fb7185', '#fde047'];
     const particles = [];
@@ -1633,15 +1632,15 @@ function normTxt(s) {
     function spawnBurst(x, y, count, power) {
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
-        const speed = 1.6 + Math.random() * power;
+        const speed = 1.8 + Math.random() * power;
         particles.push({
           x, y, px: x, py: y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed - 0.8,
-          size: 1.5 + Math.random() * 2.4,
-          color: colors[Math.floor(Math.random() * colors.length)],
+          size: 2 + Math.random() * 2,
+          color: colors[(Math.random() * colors.length) | 0],
           alpha: 1,
-          decay: 0.013 + Math.random() * 0.012
+          decay: 0.018 + Math.random() * 0.012
         });
       }
     }
@@ -1650,38 +1649,31 @@ function normTxt(s) {
       const dt = lastTime ? Math.min((now - lastTime) / 16.67, 2) : 1;
       lastTime = now;
       ctx.clearRect(0, 0, W, H);
+      const drag = Math.pow(0.96, dt);
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.px = p.x;
         p.py = p.y;
-        const drag = Math.pow(0.965, dt);
         p.vx *= drag;
-        p.vy = p.vy * drag + 0.075 * dt;
+        p.vy = p.vy * drag + 0.08 * dt;
         p.x += p.vx * dt;
         p.y += p.vy * dt;
         p.alpha -= p.decay * dt;
 
-        if (p.alpha <= 0) {
+        if (p.alpha <= 0.02) {
           particles.splice(i, 1);
           continue;
         }
-        ctx.save();
         ctx.globalAlpha = p.alpha;
         ctx.strokeStyle = p.color;
         ctx.lineWidth = p.size;
-        ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(p.px, p.py);
         ctx.lineTo(p.x, p.y);
         ctx.stroke();
-
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * 0.45, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
       }
+      ctx.globalAlpha = 1;
 
       if (particles.length > 0 || !allBurstsDone) {
         requestAnimationFrame(loop);
@@ -1700,16 +1692,16 @@ function normTxt(s) {
       const cy = rect.top + rect.height / 2;
 
       card.classList.add('burst');
-      spawnBurst(cx, cy, 85, 6.2);
+      spawnBurst(cx, cy, 48, 6.0);
 
-      setTimeout(() => spawnBurst(W * 0.25, H * 0.30, 42, 4.5), 160);
-      setTimeout(() => spawnBurst(W * 0.76, H * 0.28, 42, 4.5), 320);
+      setTimeout(() => spawnBurst(W * 0.25, H * 0.30, 26, 4.4), 160);
+      setTimeout(() => spawnBurst(W * 0.76, H * 0.28, 26, 4.4), 320);
       setTimeout(() => {
-        spawnBurst(W * 0.50, H * 0.22, 48, 5.0);
+        spawnBurst(W * 0.50, H * 0.22, 30, 4.8);
         allBurstsDone = true;
       }, 480);
       setTimeout(() => { bg.style.opacity = '0'; }, 240);
-      setTimeout(() => overlay.remove(), 4500);
+      setTimeout(() => overlay.remove(), 3500);
 
       requestAnimationFrame(loop);
     }
