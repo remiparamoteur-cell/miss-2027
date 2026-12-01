@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#08091a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
- <link rel="apple-touch-icon" href="icon-512.png?v=2">
+ <link rel="apple-touch-icon" href="icon-512.png?v=3">
   <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -321,15 +321,65 @@
     /* Admin */
     .switch-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 0.85rem; }
     .switch-row:last-child { border-bottom: none; }
-  </style>
+  /* Animation d'ouverture Feux d'artifice */
+    #splashOverlay {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; cursor: pointer;
+    }
+    #splashBg {
+      position: absolute; inset: 0; z-index: 1;
+      background: radial-gradient(circle at 50% 45%, #191d42 0%, #08091a 78%);
+      transition: opacity 0.75s ease;
+    }
+    #splashCard {
+      position: relative; z-index: 2; text-align: center;
+      animation: splashPop 0.55s ease-out both;
+      transition: transform 0.28s ease-out, opacity 0.22s ease-out;
+    }
+    #splashCard.burst { transform: scale(1.32); opacity: 0; }
+    #splashImg {
+      width: 175px; height: 175px; object-fit: cover; border-radius: 34px;
+      border: 2px solid rgba(240, 207, 101, 0.85);
+      box-shadow: 0 0 42px rgba(240, 207, 101, 0.48);
+    }
+    .splash-title {
+      font-family: 'Cinzel', serif; font-size: 1.35rem; font-weight: 800;
+      margin-top: 16px; letter-spacing: 1.5px;
+      background: linear-gradient(135deg, #fff6d1 0%, #f0cf65 55%, #c59b27 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .splash-sub {
+      font-family: 'Cinzel', serif; font-size: 0.9rem; color: #f6e095;
+      letter-spacing: 2.2px; margin-top: 4px; text-transform: uppercase;
+    }
+    #splashCanvas {
+      position: absolute; inset: 0; z-index: 3;
+      width: 100%; height: 100%; pointer-events: none;
+    }
+    @keyframes splashPop {
+      from { transform: scale(0.82); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+</style>
 </head>
 <body>
-
+<!-- ECRAN D'OUVERTURE FEUX D'ARTIFICE -->
+<div id="splashOverlay">
+  <div id="splashBg"></div>
+  <div id="splashCard">
+    <img id="splashImg" src="icon-512.png?v=3" alt="Miss France 2027" onerror="this.src='logo.png'">
+    <div class="splash-title">MISS FRANCE 2027</div>
+    <div class="splash-sub">✦ Chez Marlène ✦</div>
+  </div>
+  <canvas id="splashCanvas"></canvas>
+</div>
 <header>
   <div class="brand">
     <img src="logo.png" alt="Miss France" class="brand-logo"
          onerror="this.style.display='none'; document.getElementById('fallbackCrown').style.display='block';">
-    <svg id="fallbackCrown" style="display:none; width:36px; height:36px;" viewBox="0 0 64 64" fill="none">
+    <svg id="fallbackCrown" style="display:none; width:44px; height:44px;" viewBox="0 0 64 64" fill="none">
       <path d="M8 46L14 20L26 32L32 14L38 32L50 20L56 46H8Z" fill="url(#g1)" stroke="#fff3c4" stroke-width="2"/>
       <rect x="8" y="49" width="48" height="5" rx="2.5" fill="url(#g1)"/>
       <circle cx="32" cy="11" r="3" fill="#fff3c4"/>
@@ -339,9 +389,9 @@
         </linearGradient>
       </defs>
     </svg>
-    <div>
+    <div class="brand-text">
       <div class="brand-title">MISS FRANCE 2027</div>
-      <div class="brand-sub">Pronostics & Notes du Jury</div>
+      <div class="brand-sub">✦ Chez Marlène ✦</div>
     </div>
   </div>
   <div class="header-right">
@@ -349,7 +399,6 @@
     <img id="headerAvatar" class="my-mini-avatar hidden" src="" alt="Moi" title="Changer de profil" onclick="switchUser()">
   </div>
 </header>
-
 <div class="container">
 
   <!-- ECRAN INSCRIPTION / RECONNEXION -->
@@ -1554,7 +1603,116 @@ function normTxt(s) {
     renderRank();
     renderAdmin();
   }
+// --- ANIMATION D'OUVERTURE EN FEUX D'ARTIFICE ---
+  (function runSplashFireworks() {
+    const overlay = document.getElementById('splashOverlay');
+    const bg = document.getElementById('splashBg');
+    const card = document.getElementById('splashCard');
+    const img = document.getElementById('splashImg');
+    const canvas = document.getElementById('splashCanvas');
+    if (!overlay || !canvas) return;
 
+    const ctx = canvas.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.scale(dpr, dpr);
+
+    const colors = ['#fff7d6', '#f0cf65', '#e5b23a', '#ffffff', '#fb7185', '#fde047'];
+    const particles = [];
+    let exploded = false;
+    let allBurstsDone = false;
+    let lastTime = 0;
+
+    function spawnBurst(x, y, count, power) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+        const speed = 1.6 + Math.random() * power;
+        particles.push({
+          x, y, px: x, py: y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.8,
+          size: 1.5 + Math.random() * 2.4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          decay: 0.013 + Math.random() * 0.012
+        });
+      }
+    }
+
+    function loop(now) {
+      const dt = lastTime ? Math.min((now - lastTime) / 16.67, 2) : 1;
+      lastTime = now;
+      ctx.clearRect(0, 0, W, H);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.px = p.x;
+        p.py = p.y;
+        const drag = Math.pow(0.965, dt);
+        p.vx *= drag;
+        p.vy = p.vy * drag + 0.075 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.alpha -= p.decay * dt;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = p.size;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(p.px, p.py);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (particles.length > 0 || !allBurstsDone) {
+        requestAnimationFrame(loop);
+      } else {
+        overlay.remove();
+      }
+    }
+
+    function explode() {
+      if (exploded) return;
+      exploded = true;
+      overlay.style.pointerEvents = 'none';
+
+      const rect = img.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      card.classList.add('burst');
+      spawnBurst(cx, cy, 85, 6.2);
+
+      setTimeout(() => spawnBurst(W * 0.25, H * 0.30, 42, 4.5), 160);
+      setTimeout(() => spawnBurst(W * 0.76, H * 0.28, 42, 4.5), 320);
+      setTimeout(() => {
+        spawnBurst(W * 0.50, H * 0.22, 48, 5.0);
+        allBurstsDone = true;
+      }, 480);
+      setTimeout(() => { bg.style.opacity = '0'; }, 240);
+      setTimeout(() => overlay.remove(), 4500);
+
+      requestAnimationFrame(loop);
+    }
+
+    overlay.addEventListener('click', explode);
+    setTimeout(explode, 950);
+  })();
   init();
 </script>
 </body>
