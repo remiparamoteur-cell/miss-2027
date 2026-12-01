@@ -51,37 +51,59 @@
     /* En-tête Gala */
     header {
       position: sticky; top: 0; z-index: 25;
-      background: linear-gradient(180deg, rgba(8, 9, 26, 0.96), rgba(14, 16, 42, 0.90));
+      background:
+        radial-gradient(circle at 50% 0%, rgba(240, 207, 101, 0.24), transparent 65%),
+        linear-gradient(180deg, rgba(8, 9, 26, 0.97), rgba(14, 16, 42, 0.93));
       backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(240, 207, 101, 0.35);
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
-      padding: 10px 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border-bottom: 1px solid rgba(240, 207, 101, 0.45);
+      box-shadow: 0 6px 28px rgba(0, 0, 0, 0.55);
+      padding: 10px 14px;
+      min-height: 74px;
+      display: flex; align-items: center; justify-content: center;
     }
 
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-logo {
-      height: 40px; width: auto; max-width: 130px; object-fit: contain;
-      filter: drop-shadow(0 2px 8px rgba(240, 207, 101, 0.35));
+    .brand {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      padding: 0 46px 0 0;
+      text-align: center;
     }
+    @media (min-width: 520px) { .brand { padding: 0 56px; } }
+
+    .brand-logo {
+      height: 54px; width: auto; max-width: 96px; object-fit: contain;
+      filter: contrast(1.15) invert(1) hue-rotate(180deg) saturate(1.4) brightness(1.85);
+      mix-blend-mode: screen;
+    }
+    .brand-text { position: relative; z-index: 1; }
     .brand-title {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: 1.02rem; font-weight: 800; letter-spacing: 0.8px;
-      background: linear-gradient(135deg, #fff3c4 0%, #f0cf65 50%, #c59b27 100%);
+      font-size: clamp(1.02rem, 4.3vw, 1.35rem); font-weight: 800; letter-spacing: 1px;
+      background: linear-gradient(135deg, #fff6d1 0%, #f0cf65 50%, #c59b27 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      line-height: 1.15;
     }
-    .brand-sub { font-size: 0.68rem; color: var(--muted); letter-spacing: 1.2px; text-transform: uppercase; }
+    .brand-sub {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(0.75rem, 2.9vw, 0.9rem); font-weight: 700;
+      color: #f6e095; letter-spacing: 2px; text-transform: uppercase;
+      margin-top: 2px;
+    }
 
-    .header-right { display: flex; align-items: center; gap: 8px; }
+    .header-right {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      display: flex; align-items: center; gap: 8px;
+    }
     .save-badge {
+      position: absolute; top: 48px; right: 0; white-space: nowrap;
       font-size: 0.72rem; font-weight: 600; color: var(--ok);
-      background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.3);
-      padding: 3px 8px; border-radius: 20px; opacity: 0; transition: opacity 0.25s;
+      background: rgba(8, 9, 26, 0.94); border: 1px solid rgba(52, 211, 153, 0.45);
+      padding: 3px 10px; border-radius: 20px; opacity: 0; pointer-events: none; transition: opacity 0.25s;
     }
     .save-badge.show { opacity: 1; }
     .my-mini-avatar {
-      width: 34px; height: 34px; border-radius: 50%; object-fit: cover;
+      width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
       border: 2px solid var(--gold); cursor: pointer;
+      box-shadow: 0 0 12px rgba(240, 207, 101, 0.35);
     }
 
     .container { max-width: 680px; margin: 0 auto; padding: 14px; }
