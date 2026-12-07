@@ -1779,10 +1779,13 @@
       const isMine = String(m.joueuse_id) === String(me.id);
       const author = players.find(p => String(p.id) === String(m.joueuse_id));
       const avatar = author?.selfie_b64 || '';
-      const time = m.created_at
-        ? new Date(m.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+      const d = m.created_at ? new Date(m.created_at) : null;
+      const isToday = d && d.toDateString() === new Date().toDateString();
+      const time = d
+        ? (isToday ? '' : d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' ') +
+          d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
         : '';
-      return `
+            return `
         <div class="chat-row ${isMine ? 'mine' : ''}">
           ${avatar ? `<img class="chat-avatar" src="${avatar}" alt="">` : ''}
           <div class="chat-bubble">
