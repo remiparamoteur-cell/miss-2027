@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#08091a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
- <link rel="apple-touch-icon" href="icon-512.png?v=3">
+  <link rel="apple-touch-icon" href="icon-512.png?v=3">
   <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -310,6 +310,63 @@
     .rank-info { flex: 1; }
     .rank-pts { font-size: 1.05rem; font-weight: 800; color: var(--ok); text-align: right; }
 
+    /* Chat en direct */
+    .chat-wrap {
+      display: flex; flex-direction: column;
+      height: calc(100dvh - 170px);
+      min-height: 360px;
+    }
+    .chat-messages {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+      padding: 12px; border-radius: 16px;
+      background: var(--card); border: 1px solid rgba(240, 207, 101, 0.2);
+      margin-bottom: 10px;
+    }
+    .chat-row { display: flex; align-items: flex-end; gap: 8px; max-width: 88%; }
+    .chat-row.mine { align-self: flex-end; flex-direction: row-reverse; }
+    .chat-avatar {
+      width: 32px; height: 32px; border-radius: 50%; object-fit: cover;
+      border: 1.5px solid var(--gold); flex-shrink: 0;
+    }
+    .chat-bubble {
+      background: rgba(10, 12, 32, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px 14px 14px 4px;
+      padding: 8px 11px; font-size: 0.88rem; line-height: 1.35;
+      word-break: break-word;
+    }
+    .chat-row.mine .chat-bubble {
+      background: rgba(240, 207, 101, 0.16);
+      border-color: rgba(240, 207, 101, 0.45);
+      border-radius: 14px 14px 4px 14px;
+    }
+    .chat-meta {
+      font-size: 0.68rem; color: var(--muted); margin-bottom: 3px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .chat-row.mine .chat-meta { justify-content: flex-end; color: var(--gold); }
+    .chat-del {
+      background: none; border: none; color: var(--danger);
+      font-size: 0.72rem; cursor: pointer; padding: 0 2px;
+    }
+    .chat-quick {
+      display: flex; gap: 6px; margin-bottom: 8px; overflow-x: auto; scrollbar-width: none;
+    }
+    .chat-quick::-webkit-scrollbar { display: none; }
+    .chat-quick button {
+      background: var(--card); border: 1px solid rgba(240, 207, 101, 0.25);
+      border-radius: 20px; padding: 5px 10px; font-size: 1rem; cursor: pointer; flex-shrink: 0;
+    }
+    .chat-form { display: flex; gap: 8px; align-items: center; }
+    .chat-form input { margin-bottom: 0; flex: 1; padding: 11px 13px; }
+    .chat-form button { width: auto; padding: 11px 16px; flex-shrink: 0; }
+    .chat-badge {
+      position: absolute; top: 1px; right: 4px;
+      min-width: 16px; height: 16px; padding: 0 4px; border-radius: 10px;
+      background: var(--live); color: #fff; font-size: 0.62rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+
     /* Modale zoom */
     .modal {
       position: fixed; inset: 0; background: rgba(5, 6, 18, 0.92); z-index: 50;
@@ -321,7 +378,8 @@
     /* Admin */
     .switch-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 0.85rem; }
     .switch-row:last-child { border-bottom: none; }
-  /* Animation d'ouverture Feux d'artifice */
+
+    /* Animation d'ouverture Feux d'artifice */
     #splashOverlay {
       position: fixed; inset: 0; z-index: 9999;
       display: flex; align-items: center; justify-content: center;
@@ -366,7 +424,7 @@
       from { transform: scale(1); opacity: 1; }
       to { transform: scale(1.06); opacity: 0; }
     }
-</style>
+  </style>
 </head>
 <body>
 <!-- ECRAN D'OUVERTURE FEUX D'ARTIFICE -->
@@ -379,6 +437,7 @@
   </div>
   <canvas id="splashCanvas"></canvas>
 </div>
+
 <header>
   <div class="brand">
     <img src="logo.png" alt="Miss France" class="brand-logo"
@@ -403,6 +462,7 @@
     <img id="headerAvatar" class="my-mini-avatar hidden" src="" alt="Moi" title="Changer de profil" onclick="switchUser()">
   </div>
 </header>
+
 <div class="container">
 
   <!-- ECRAN INSCRIPTION / RECONNEXION -->
@@ -492,7 +552,26 @@
       <div id="rankList"></div>
     </div>
 
-    <!-- ONGLET 6 : ADMIN (uniquement si ?admin=1234) -->
+    <!-- ONGLET 6 : CHAT -->
+    <div id="tabChat" class="hidden">
+      <div class="chat-wrap">
+        <div id="chatMessages" class="chat-messages"></div>
+        <div class="chat-quick">
+          <button type="button" onclick="sendQuickChat('👑')">👑</button>
+          <button type="button" onclick="sendQuickChat('🔥')">🔥</button>
+          <button type="button" onclick="sendQuickChat('😂')">😂</button>
+          <button type="button" onclick="sendQuickChat('😱')">😱</button>
+          <button type="button" onclick="sendQuickChat('😍')">😍</button>
+          <button type="button" onclick="sendQuickChat('👏')">👏</button>
+        </div>
+        <form id="chatForm" class="chat-form">
+          <input type="text" id="chatInput" maxlength="280" placeholder="Balance ton commentaire..." autocomplete="off">
+          <button type="submit" class="btn">Envoyer</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ONGLET 7 : ADMIN (uniquement si ?admin=1234) -->
     <div id="tabAdmin" class="hidden">
       <div class="card-box">
         <h2 class="section-title">🎛️ Pilotage de la soirée</h2>
@@ -532,6 +611,10 @@
   <button class="nav-btn" data-tab="tabLive" id="navLiveBtn"><span class="live-dot hidden" id="navLiveDot"></span><span class="ico">🔴</span>Live</button>
   <button class="nav-btn" data-tab="tabFriends"><span class="ico">👯‍♀️</span>Copines</button>
   <button class="nav-btn" data-tab="tabRank"><span class="ico">🏆</span>Podium</button>
+  <button class="nav-btn" data-tab="tabChat" id="navChatBtn">
+    <span class="chat-badge hidden" id="navChatBadge">0</span>
+    <span class="ico">💬</span>Chat
+  </button>
   <button class="nav-btn hidden" id="navAdminBtn" data-tab="tabAdmin"><span class="ico">⚙️</span>Admin</button>
 </nav>
 
@@ -599,6 +682,8 @@
   if (isAdmin) localStorage.setItem('miss_admin', '1');
 
   let players = [];
+  let chatMessages = [];
+  let unreadChat = 0;
   let state = {
     votes_ouverts: true,
     votes_visibles: false,
@@ -639,8 +724,17 @@
     return (str || '').replace(/'/g, "\\'");
   }
 
+  function escapeHtml(str) {
+    return (str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   async function init() {
-    await loadAll();
+    await Promise.all([loadAll(), loadChat()]);
     subscribeRealtime();
 
     if (isAdmin) document.getElementById('navAdminBtn').classList.remove('hidden');
@@ -684,6 +778,23 @@
       .on('postgres_changes', { event: '*', schema: 'public', table: 'etat_soiree' }, async () => {
         await loadAll();
         renderAll();
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => {
+        const msg = payload.new;
+        if (!chatMessages.some(m => m.id === msg.id)) {
+          chatMessages.push(msg);
+          if (chatMessages.length > 120) chatMessages.shift();
+        }
+        const chatVisible = !document.getElementById('tabChat').classList.contains('hidden');
+        if (!chatVisible && me && String(msg.joueuse_id) !== String(me.id)) {
+          unreadChat++;
+          updateChatBadge();
+        }
+        renderChat(chatVisible);
+      })
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'messages' }, async () => {
+        await loadChat();
+        renderChat(false);
       })
       .subscribe();
   }
@@ -783,12 +894,17 @@
     btn.addEventListener('click', () => {
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      ['tabProno', 'tabNotes', 'tabLive', 'tabFriends', 'tabRank', 'tabAdmin'].forEach(id => {
+      ['tabProno', 'tabNotes', 'tabLive', 'tabFriends', 'tabRank', 'tabChat', 'tabAdmin'].forEach(id => {
         document.getElementById(id).classList.toggle('hidden', id !== btn.dataset.tab);
       });
       if (btn.dataset.tab === 'tabLive') {
         if (state.live2_ouvert && !state.live1_ouvert) currentLiveTab = 2;
         else if (state.live1_ouvert && !state.live2_ouvert) currentLiveTab = 1;
+      }
+      if (btn.dataset.tab === 'tabChat') {
+        unreadChat = 0;
+        updateChatBadge();
+        renderChat(true);
       }
       renderAll();
     });
@@ -940,7 +1056,7 @@
     scheduleSave();
   };
 
-function normTxt(s) {
+  function normTxt(s) {
     return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   }
 
@@ -1121,6 +1237,7 @@ function normTxt(s) {
       `;
     }).join('');
   }
+
   // --- ONGLET LIVE (MANCHE 1 TOP 5/12 & MANCHE 2 PODIUM FINAL) ---
   window.toggleLive1 = (missId) => {
     if (!state.live1_ouvert) return;
@@ -1494,13 +1611,11 @@ function normTxt(s) {
 
   window.assignAdminRank = async (missId) => {
     const rOrd = normalizeOrdre(state.reel_ordre);
-    // Retire la Miss si déjà placée à un autre rang
     for (let i = 0; i < 5; i++) {
       if (rOrd[i] === missId) rOrd[i] = null;
     }
     rOrd[adminActiveRank] = missId;
 
-    // Passe automatiquement au rang suivant dans l'ordre d'annonce TF1 (4e -> 3e -> 2e -> 1re -> Miss France)
     const nextEmpty = [4, 3, 2, 1, 0].find(i => !rOrd[i]);
     if (nextEmpty !== undefined) adminActiveRank = nextEmpty;
 
@@ -1540,7 +1655,6 @@ function normTxt(s) {
       const list5 = missList.filter(m => r5.includes(m.id));
       let html = `<div class="banner">Annonce en direct : sélectionne un rang (de la 4e Dauphine jusqu'à Miss France) puis tape sur la candidate appelée à la télé.</div>`;
 
-      // Ordre d'annonce TF1 : 4e Dauphine -> 3e -> 2e -> 1re -> Miss France
       html += `<div class="card-box">`;
       [4, 3, 2, 1, 0].forEach(idx => {
         const m = getMiss(rOrd[idx]);
@@ -1599,15 +1713,105 @@ function normTxt(s) {
     document.getElementById('zoomModal').classList.remove('hidden');
   };
 
+  // --- CHAT EN DIRECT ---
+  async function loadChat() {
+    const { data } = await sb
+      .from('messages')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (data) chatMessages = data.reverse();
+  }
+
+  function updateChatBadge() {
+    const b = document.getElementById('navChatBadge');
+    if (!b) return;
+    b.textContent = unreadChat > 9 ? '9+' : String(unreadChat);
+    b.classList.toggle('hidden', unreadChat === 0);
+  }
+
+  async function sendChatText(text) {
+    const clean = (text || '').trim();
+    if (!clean || !me) return;
+    const { data, error } = await sb.from('messages').insert({
+      joueuse_id: String(me.id),
+      prenom: me.prenom,
+      contenu: clean
+    }).select().single();
+
+    if (error) return alert('Erreur envoi : ' + error.message);
+
+    if (data && !chatMessages.some(m => m.id === data.id)) {
+      chatMessages.push(data);
+      if (chatMessages.length > 120) chatMessages.shift();
+      renderChat(true);
+    }
+  }
+
+  window.sendQuickChat = (emoji) => sendChatText(emoji);
+
+  window.deleteChatMsg = async (id) => {
+    if (!isAdmin) return;
+    await sb.from('messages').delete().eq('id', id);
+  };
+
+  document.getElementById('chatForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = document.getElementById('chatInput');
+    const txt = input.value;
+    if (!txt.trim()) return;
+    input.value = '';
+    await sendChatText(txt);
+  });
+
+  function renderChat(scrollBottom = false) {
+    const box = document.getElementById('chatMessages');
+    if (!box || !me) return;
+
+    const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+
+    if (chatMessages.length === 0) {
+      box.innerHTML = `<div class="banner" style="text-align:center;">💬 Le chat de la soirée est ouvert ! Envoie le premier message.</div>`;
+      return;
+    }
+
+    box.innerHTML = chatMessages.map(m => {
+      const isMine = String(m.joueuse_id) === String(me.id);
+      const author = players.find(p => String(p.id) === String(m.joueuse_id));
+      const avatar = author?.selfie_b64 || '';
+      const time = m.created_at
+        ? new Date(m.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+        : '';
+      return `
+        <div class="chat-row ${isMine ? 'mine' : ''}">
+          ${avatar ? `<img class="chat-avatar" src="${avatar}" alt="">` : ''}
+          <div class="chat-bubble">
+            <div class="chat-meta">
+              <span><b>${escapeHtml(m.prenom)}</b> · ${time}</span>
+              ${isAdmin ? `<button class="chat-del" onclick="deleteChatMsg(${m.id})" title="Supprimer">✕</button>` : ''}
+            </div>
+            <div>${escapeHtml(m.contenu)}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    if (scrollBottom || nearBottom) {
+      box.scrollTop = box.scrollHeight;
+    }
+  }
+
   function renderAll() {
     renderProno();
     renderNotes();
     renderLive();
     renderFriends();
     renderRank();
+    renderChat(false);
     renderAdmin();
   }
-// --- ANIMATION D'OUVERTURE EN FEUX D'ARTIFICE (VERSION FLUIDE MOBILE) ---
+
+  // --- ANIMATION D'OUVERTURE EN FEUX D'ARTIFICE (VERSION FLUIDE MOBILE) ---
   (function runSplashFireworks() {
     const overlay = document.getElementById('splashOverlay');
     const bg = document.getElementById('splashBg');
@@ -1709,6 +1913,7 @@ function normTxt(s) {
     overlay.addEventListener('click', explode);
     setTimeout(explode, 950);
   })();
+
   init();
 </script>
 </body>
